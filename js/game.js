@@ -326,6 +326,23 @@ function saveBest(v) {
   }
 }
 
+/* Nome do jogador: pre-preenche o modal e assina a run no ranking. */
+function loadPlayerName() {
+  try {
+    return localStorage.getItem('lobocinza_name') || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function savePlayerName(name) {
+  try {
+    localStorage.setItem('lobocinza_name', name);
+  } catch (e) {
+    /* sem localStorage */
+  }
+}
+
 /* Flags centralizadas das homenagens. Usado em createState, resetRun,
    update e tryEasterEgg para nunca duplicar estado nem usar timers. */
 function freshEasterFlags() {
@@ -431,6 +448,9 @@ function createState() {
     showMap: false,
     toast: { text: '', time: 0, dur: 0 },
     bestTime: loadBest(),
+    playerName: loadPlayerName() || 'Lobo',
+    runSaved: false,
+    runSaveState: null,
     enemies: [],
     bat: null,
     projectiles: [],
@@ -561,6 +581,9 @@ function resetRun(st) {
   st.maxHearts = diff.hearts;
   st.elapsed = 0;
   st.won = false;
+  st.runSaved = false;
+  st.runSaveState = null;
+  st.runToken = (st.runToken || 0) + 1;
   st.showMap = false;
   st.toast = { text: '', time: 0, dur: 0 };
   st.projectiles = [];
@@ -1015,7 +1038,13 @@ function advanceCutscene(st, skip) {
   Sound.sfx('click');
 }
 
-function startGame() {
+function startGame(name) {
+  let playerName = typeof name === 'string' ? name.trim() : '';
+  if (!playerName) playerName = loadPlayerName() || 'Lobo';
+  if (playerName.length > 16) playerName = playerName.slice(0, 16);
+  savePlayerName(playerName);
+  if (gameState) gameState.playerName = playerName;
+
   Sound.init();
   if (Sound.musicMode === 'local' || Sound.musicMode === 'youtube') Sound.resumeMusic();
   else Sound.startMusic();
@@ -1029,6 +1058,22 @@ function startGame() {
   }
 }
 
+/* Enter / ACAO no titulo, gameover ou vitoria abre o modal de nome.
+   O jogo so comeca depois de confirmar (ou cancela e volta para a tela). */
+function requestNewRun() {
+  if (window.GameUI && typeof GameUI.openNameModal === 'function') {
+    GameUI.openNameModal({
+      initial: loadPlayerName(),
+      onConfirm: function (name) {
+        startGame(name);
+      },
+    });
+    return;
+  }
+  // Reserva: sem o modulo de UI o jogo ainda inicia com o ultimo nome.
+  startGame(loadPlayerName() || 'Lobo');
+}
+
 function showRoomToast(st) {
   st.toast = { text: '— ' + st.room.name + ' —', time: 2.6, dur: 2.6 };
 }
@@ -1039,6 +1084,9 @@ function toast(st, text, dur = 2.4) {
 }
 
 function handleKeyDown(e) {
+  // Modal HTML aberto (nome ou ranking): o jogo nao reage a teclas.
+  if (window.GameUI && GameUI.isModalOpen()) return;
+
   // TV do Castelo de Gelo aberta: só o Escape fecha (via AtariTV); nenhuma
   // outra tecla alcança o jogo por baixo do overlay.
   const tvState = gameState;
@@ -1101,9 +1149,21 @@ function handleKeyDown(e) {
   if (code === 'Enter' || code === 'NumpadEnter') {
     if (!gameState) return;
     if (gameState.mode === 'title' || gameState.mode === 'gameover' || gameState.mode === 'win') {
-      startGame();
+      requestNewRun();
     }
     return;
+  }
+
+  // Ranking: L abre o painel apenas nas telas de titulo, gameover e vitoria.
+  if (code === 'KeyL' && !e.repeat) {
+    if (
+      gameState &&
+      (gameState.mode === 'title' || gameState.mode === 'gameover' || gameState.mode === 'win')
+    ) {
+      e.preventDefault();
+      if (window.GameUI && typeof GameUI.openRanking === 'function') GameUI.openRanking();
+      return;
+    }
   }
 
   // Alimenta o buffer do código secreto 0717 (qualquer modo). Se o dígito
@@ -1428,13 +1488,14 @@ function setupTouch() {
       e.preventDefault();
       Sound.init();
       if (!gameState) return;
+      if (window.GameUI && GameUI.isModalOpen()) return;
       if (gameState.adv && gameState.adv.active) {
         adventureAction(gameState);
         return;
       }
       if (gameState.mode === 'play') doAction(gameState);
       else if (gameState.mode === 'cutscene') advanceCutscene(gameState, false);
-      else if (gameState.mode === 'title' || gameState.mode === 'gameover' || gameState.mode === 'win') startGame();
+      else if (gameState.mode === 'title' || gameState.mode === 'gameover' || gameState.mode === 'win') requestNewRun();
     });
   }
 
@@ -1489,8 +1550,9 @@ function setupTouch() {
   canvas.addEventListener('pointerdown', (e) => {
     Sound.init();
     if (!gameState) return;
+    if (window.GameUI && GameUI.isModalOpen()) return;
     if (gameState.mode === 'cutscene') advanceCutscene(gameState, false);
-    else if (gameState.mode === 'title' || gameState.mode === 'gameover' || gameState.mode === 'win') startGame();
+    else if (gameState.mode === 'title' || gameState.mode === 'gameover' || gameState.mode === 'win') requestNewRun();
   });
 }
 
@@ -3435,6 +3497,42 @@ function winGame(st) {
     st.bestTime = st.elapsed;
     saveBest(st.elapsed);
   }
+
+  // Ranking online: envia a run vitoriosa UMA vez. Derrotas nao salvam.
+  // Se o Firestore estiver offline, o estado vira 'error' e a tela avisa.
+  if (!st.runSaved) {
+    st.runSaved = true;
+    st.runSaveState = 'saving';
+    const runToken = st.runToken;
+    if (typeof GameDB !== 'undefined' && GameDB && typeof GameDB.saveRun === 'function') {
+      const stats = window.GameStats;
+      const payload = {
+        name: st.playerName || loadPlayerName() || 'Lobo',
+        time: st.elapsed,
+        difficulty: st.difficulty,
+        easterEggs: stats ? stats.countEasterEggs(st) : 0,
+        easterIds: stats ? stats.collectedEasterIds(st) : [],
+      };
+      GameDB.saveRun(payload)
+        .then((res) => {
+          if (st.runToken !== runToken) return;
+          st.runSaveState = res && res.ok ? 'saved' : 'error';
+        })
+        .catch(() => {
+          if (st.runToken !== runToken) return;
+          st.runSaveState = 'error';
+        });
+      // Rede instavel pode deixar a promessa pendente (o Firestore tenta de
+      // novo em segundo plano): nao deixa a tela presa em "ENVIANDO...".
+      setTimeout(() => {
+        if (st.runToken !== runToken) return;
+        if (st.runSaveState === 'saving') st.runSaveState = 'error';
+      }, 12000);
+    } else {
+      st.runSaveState = 'error';
+    }
+  }
+
   st.shake = 6;
   spawnParticles(st, ALTAR.x, ALTAR.y - 20, '#ffe9a3', 40, { speed: 110, life: 1.4 });
   updateObjective(st);
@@ -3658,6 +3756,12 @@ function loop(now) {
       gameState.mode === 'cutscene');
 
   render(gameState, t);
+
+  // Botoes HTML contextuais (ranking) acompanham o modo do jogo.
+  if (window.GameUI && typeof GameUI.syncMode === 'function') {
+    GameUI.syncMode(gameState.mode, !!gameState.tvOpen);
+  }
+
   requestAnimationFrame(loop);
 }
 

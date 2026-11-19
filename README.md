@@ -25,7 +25,8 @@ Firefox). O jogo também funciona com controles de toque em celulares e tablets.
 | Mapa | `M` |
 | Ligar/desligar som | `N` |
 | Pausar | `P` ou `Esc` |
-| Começar / reiniciar | `Enter` |
+| Começar / reiniciar | `Enter` (abre o modal de nome) |
+| Ranking | `L` (título, gameover e vitória) |
 | Avançar cutscene | `Espaço` ou `Enter` (`AÇÃO` no celular) |
 | Pular cutscene | `Esc` |
 
@@ -55,6 +56,7 @@ completo.
 
 ## Regras rápidas
 
+- Só **vitórias** entram no ranking online; derrotas não são enviadas.
 - O lobo carrega **um item por vez**. Pise em um item para pegá-lo; use `Q` para
   largá-lo.
 - Salas escuras exigem a **lanterna**.
@@ -353,6 +355,39 @@ Ao pausar o jogo (`P`/`Esc`), o modo ativo (local ou YouTube) pausa e retoma
 junto. Ao vencer ou perder, ele também fica pausado; ao reiniciar, volta a
 tocar do ponto em que parou.
 
+## Ranking online (Firestore)
+
+O ranking online é **opcional** e usa o Firebase Firestore pelo SDK **compat**
+via CDN, sem build e sem npm. O jogo continua funcionando normalmente se o SDK
+não carregar.
+
+**Como ativar**
+
+1. No console do Firebase, ative o **Firestore Database** em **modo produção**.
+2. Publique as regras de `firestore.rules` (Firestore → **Regras**, ou
+   `firebase deploy --only firestore:rules`).
+3. As credenciais públicas do app web ficam em `js/firebase-config.js`.
+
+- **Só vitórias são gravadas**, na coleção `runs`.
+- **Offline / `file://` / CDN bloqueado:** nada quebra. `GameDB.available()`
+  retorna `false`, gravações resolvem com `{ ok: false, error }` e leituras
+  resolvem com arrays vazios; o último erro fica em `GameDB.lastError`.
+- Não são necessários índices compostos: as consultas usam um único campo
+  (`time` ou `easterEggs`) e o agrupamento por dificuldade é feito no cliente.
+
+Formato do documento:
+
+```js
+{
+  name: 'Lobo',            // string, 1..16 caracteres
+  time: 123.45,            // número, segundos
+  difficulty: 'medio',     // 'facil' | 'medio' | 'dificil'
+  easterEggs: 3,           // inteiro, 0..14
+  easterIds: ['alien', 'batman', 'rpo'],
+  createdAt: <serverTimestamp>
+}
+```
+
 ## Deploy no Render
 
 O projeto é um site estático puro (HTML/CSS/JS, sem build), então o deploy no
@@ -380,6 +415,9 @@ js/assets.js          Atlas do jogador embutido em base64
 js/world.js           Grade 5x7, salas, itens, inimigos e decoração
 js/render.js          Renderização das salas, personagens e HUD
 js/emulator.js        TV do Castelo de Gelo: EmulatorJS/Stella (ou recriação)
+js/firebase-config.js Configuração pública do app web do Firebase
+js/firebase.js        GameDB: gravação/leitura das runs vitoriosas (opcional)
+js/stats.js           GameStats: flags de easter eggs descobertos na jornada
 js/game.js            Loop, entrada, colisões, inimigos e estados do jogo
 assets/               Sprite original do lobo e arquivos-fonte
 assets/music/         Faixas locais da playlist (criar quando for usar)

@@ -839,3 +839,362 @@ body.touch #yt-music {
     border-radius: 12px;
   }
 }
+
+/* ============================================================
+   Modais de interface (nome do jogador e ranking)
+   Compartilham a linguagem visual do overlay da TV e do modal
+   de codigo: fundo escuro, filete dourado, fonte bitmap/sans.
+   ============================================================ */
+
+#ranking-btn {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ffe9a3;
+  background: rgba(10, 16, 24, 0.92);
+  border: 1px solid rgba(230, 187, 79, 0.55);
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px rgba(5, 7, 10, 0.9),
+    0 8px 20px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 233, 163, 0.12);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.mode-title #ranking-btn,
+body.mode-win #ranking-btn,
+body.mode-gameover #ranking-btn {
+  display: flex;
+}
+
+body.modal-open #ranking-btn {
+  display: none;
+}
+
+#ranking-btn:hover {
+  border-color: #ffd24a;
+  color: #fff6d0;
+}
+
+#ranking-btn:focus-visible {
+  outline: 2px solid #ffd24a;
+  outline-offset: 2px;
+}
+
+.ui-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 5, 8, 0.82);
+}
+
+.ui-modal.open {
+  display: flex;
+}
+
+.ui-modal__panel {
+  width: min(340px, 94vw);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid rgba(230, 187, 79, 0.4);
+  border-radius: 8px;
+  background: rgba(10, 14, 20, 0.98);
+  box-shadow:
+    0 0 0 1px rgba(5, 7, 10, 0.9),
+    0 18px 40px rgba(0, 0, 0, 0.7);
+}
+
+.ui-modal__panel--wide {
+  width: min(560px, 96vw);
+}
+
+.ui-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ui-modal__title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: #e6bb4f;
+}
+
+.ui-modal__head .ui-modal__title {
+  margin: 0;
+}
+
+.ui-modal__lead {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #9aa7b8;
+}
+
+.ui-modal__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #e6bb4f;
+}
+
+#name-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(150, 175, 205, 0.4);
+  border-radius: 6px;
+  background: rgba(5, 7, 10, 0.95);
+  color: #dfe8ff;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+#name-input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+
+.ui-modal__error {
+  min-height: 14px;
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #e07a6a;
+}
+
+.ui-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ui-modal__actions button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid rgba(150, 175, 205, 0.4);
+  border-radius: 6px;
+  background: rgba(12, 18, 26, 0.9);
+  color: #c9d2df;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.ui-modal__actions button[type="submit"] {
+  background: rgba(92, 191, 98, 0.28);
+  border-color: rgba(92, 191, 98, 0.7);
+  color: #dfffe2;
+}
+
+.ui-modal__actions button:hover {
+  border-color: rgba(150, 175, 205, 0.8);
+}
+
+.ui-modal__actions button:focus-visible,
+.ui-modal__close:focus-visible,
+.ranking-tab:focus-visible,
+.ranking-filters button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.ui-modal__close {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(150, 175, 205, 0.4);
+  border-radius: 6px;
+  background: rgba(12, 18, 26, 0.9);
+  color: #c9d2df;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ui-modal__close:hover {
+  border-color: #e07a6a;
+  color: #ffb6a6;
+}
+
+/* Abas e filtro do ranking */
+.ranking-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ranking-tab {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1px solid rgba(150, 175, 205, 0.3);
+  border-radius: 6px;
+  background: rgba(12, 18, 26, 0.9);
+  color: #9aa7b8;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.ranking-tab[aria-selected="true"] {
+  background: rgba(230, 187, 79, 0.18);
+  border-color: rgba(230, 187, 79, 0.7);
+  color: #ffe9a3;
+}
+
+.ranking-filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ranking-filters button {
+  flex: 1 1 0;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid rgba(150, 175, 205, 0.3);
+  border-radius: 6px;
+  background: rgba(12, 18, 26, 0.9);
+  color: #9aa7b8;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.ranking-filters button[aria-pressed="true"] {
+  background: rgba(92, 191, 98, 0.22);
+  border-color: rgba(92, 191, 98, 0.65);
+  color: #dfffe2;
+}
+
+#ranking-modal [hidden] {
+  display: none;
+}
+
+.ranking-head,
+.ranking-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 70px 58px 48px;
+  gap: 6px;
+  align-items: center;
+}
+
+.ranking-head--easter,
+.ranking-list--easter .ranking-row {
+  grid-template-columns: 28px minmax(0, 1fr) 48px 58px 70px;
+}
+
+.ranking-head {
+  padding: 0 2px 6px;
+  border-bottom: 1px solid rgba(150, 175, 205, 0.22);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #6f7a8a;
+}
+
+.ranking-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-row {
+  padding: 7px 2px;
+  border-bottom: 1px solid rgba(150, 175, 205, 0.12);
+  font-size: 12px;
+  color: #c9d2df;
+}
+
+.ranking-row:first-child {
+  color: #ffe9a3;
+}
+
+.ranking-cell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-cell--num {
+  color: #8a7a4a;
+}
+
+.ranking-row:first-child .ranking-cell--num {
+  color: #e6bb4f;
+}
+
+.ranking-cell--dim {
+  color: #8a97a8;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.ranking-status {
+  margin: 10px 0 4px;
+  min-height: 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #9aa7b8;
+}
+
+.ranking-status--error {
+  color: #e07a6a;
+}
+
+@media (max-width: 520px) {
+  .ui-modal {
+    padding: 10px;
+  }
+  .ui-modal__panel {
+    padding: 12px;
+    max-height: calc(100vh - 20px);
+  }
+  .ranking-head,
+  .ranking-row {
+    grid-template-columns: 24px minmax(0, 1fr) 60px 50px 40px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .ranking-head--easter,
+  .ranking-list--easter .ranking-row {
+    grid-template-columns: 24px minmax(0, 1fr) 40px 50px 60px;
+  }
+  .ranking-tab {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .ranking-cell--dim {
+    font-size: 9px;
+  }
+  #ranking-btn {
+    top: 8px;
+    right: 8px;
+    min-width: 96px;
+  }
+}

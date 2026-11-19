@@ -22,6 +22,13 @@
     <meta property="og:type" content="website" />
     <title>Lobo Cinza — O Cálice de Ouro</title>
     <link rel="stylesheet" href="css/style.css" />
+
+    <!-- Ranking online: SDK compat via CDN. Se falhar (offline/file://), o
+         jogo continua normal; GameDB apenas informa indisponibilidade. -->
+    <script defer src="js/firebase-config.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script defer src="js/firebase.js"></script>
   </head>
   <body>
     <div id="stage">
@@ -89,6 +96,127 @@
 
     <input type="file" id="atari-file" hidden accept=".bin,.a26,.rom" />
 
+    <!-- Ranking: botao flutuante, visivel apenas no titulo, gameover e vitoria
+         (body.mode-* aplicado pelo loop em js/game.js via GameUI.syncMode). -->
+    <button id="ranking-btn" type="button" aria-haspopup="dialog">RANKING</button>
+
+    <!-- Modal de nome: aberto por requestNewRun() antes de iniciar a jornada. -->
+    <div
+      id="name-modal"
+      class="ui-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="name-title"
+    >
+      <form id="name-form" class="ui-modal__panel" autocomplete="off">
+        <h2 id="name-title" class="ui-modal__title">NOVO JOGADOR</h2>
+        <p class="ui-modal__lead">Como o lobo assina esta jornada?</p>
+        <label class="ui-modal__label" for="name-input">Nome do jogador</label>
+        <input
+          id="name-input"
+          type="text"
+          maxlength="16"
+          autocomplete="off"
+          autocapitalize="words"
+          spellcheck="false"
+          placeholder="Lobo"
+        />
+        <p id="name-error" class="ui-modal__error" role="alert"></p>
+        <div class="ui-modal__actions">
+          <button type="button" id="name-cancel">Cancelar</button>
+          <button type="submit">COMEÇAR</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Painel de ranking: duas abas e filtro de dificuldade. -->
+    <div
+      id="ranking-modal"
+      class="ui-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ranking-title"
+    >
+      <div class="ui-modal__panel ui-modal__panel--wide">
+        <div class="ui-modal__head">
+          <h2 id="ranking-title" class="ui-modal__title">RANKING</h2>
+          <button
+            id="ranking-close"
+            class="ui-modal__close"
+            type="button"
+            aria-label="Fechar ranking"
+          >
+            X
+          </button>
+        </div>
+
+        <div class="ranking-tabs" role="tablist" aria-label="Tipo de ranking">
+          <button
+            id="tab-times"
+            class="ranking-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="ranking-times"
+            data-tab="times"
+          >
+            MELHOR TEMPO
+          </button>
+          <button
+            id="tab-easter"
+            class="ranking-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="ranking-easter"
+            data-tab="easter"
+          >
+            MAIS EASTER EGGS
+          </button>
+        </div>
+
+        <div
+          id="ranking-filters"
+          class="ranking-filters"
+          role="group"
+          aria-label="Dificuldade"
+        >
+          <button type="button" data-diff="facil" aria-pressed="true">Fácil</button>
+          <button type="button" data-diff="medio" aria-pressed="false">Médio</button>
+          <button type="button" data-diff="dificil" aria-pressed="false">Difícil</button>
+        </div>
+
+        <div
+          id="ranking-times"
+          class="ranking-panel"
+          role="tabpanel"
+          aria-labelledby="tab-times"
+        >
+          <div class="ranking-head" aria-hidden="true">
+            <span>#</span><span>NOME</span><span>TEMPO</span><span>NÍVEL</span><span>OVOS</span>
+          </div>
+          <p id="ranking-times-status" class="ranking-status" role="status"></p>
+          <ol id="ranking-times-list" class="ranking-list"></ol>
+        </div>
+
+        <div
+          id="ranking-easter"
+          class="ranking-panel"
+          role="tabpanel"
+          aria-labelledby="tab-easter"
+          hidden
+        >
+          <div class="ranking-head ranking-head--easter" aria-hidden="true">
+            <span>#</span><span>NOME</span><span>OVOS</span><span>NÍVEL</span><span>TEMPO</span>
+          </div>
+          <p id="ranking-easter-status" class="ranking-status" role="status"></p>
+          <ol id="ranking-easter-list" class="ranking-list ranking-list--easter"></ol>
+        </div>
+      </div>
+    </div>
+
     <div id="code-modal" aria-hidden="true">
       <form id="code-form" autocomplete="off">
         <label for="code-input">Código secreto</label>
@@ -129,6 +257,8 @@
     <script src="js/world.js"></script>
     <script src="js/render.js"></script>
     <script src="js/emulator.js"></script>
+    <script src="js/stats.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/game.js"></script>
   </body>
 </html>

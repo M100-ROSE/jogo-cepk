@@ -5523,9 +5523,36 @@ function drawWin(c, game, t) {
     color: '#c9a24a',
     align: 'center',
   });
+
+  // Resultado do envio ao ranking online (nao altera o layout existente).
+  let saveText = '';
+  let saveColor = '#9aa7b8';
+  if (game.runSaveState === 'saving') {
+    saveText = 'ENVIANDO...';
+    saveColor = '#c9a24a';
+  } else if (game.runSaveState === 'saved') {
+    saveText = 'RUN ENVIADA AO RANKING';
+    saveColor = '#8fd654';
+  } else if (game.runSaveState === 'error') {
+    saveText = 'RANKING OFFLINE - RUN NAO ENVIADA';
+    saveColor = '#e07a6a';
+  }
+  if (saveText) {
+    drawText(c, saveText, VW / 2, 210, {
+      scale: 1,
+      color: saveColor,
+      align: 'center',
+    });
+  }
+
   drawText(c, 'ENTER PARA JOGAR DE NOVO', VW / 2, 228, {
     scale: 1,
     color: Math.floor(t * 2) % 2 ? C.goldLight : '#8a7a4a',
+    align: 'center',
+  });
+  drawText(c, 'L - RANKING', VW / 2, 242, {
+    scale: 1,
+    color: '#7d8a9c',
     align: 'center',
   });
 }

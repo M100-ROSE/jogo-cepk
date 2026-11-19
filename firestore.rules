@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidRun(data) {
+      return data.keys().hasOnly([
+               'name', 'time', 'difficulty', 'easterEggs', 'easterIds', 'createdAt'
+             ])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 16
+        && data.time is number
+        && data.time >= 0
+        && data.time < 10000000
+        && data.difficulty in ['facil', 'medio', 'dificil']
+        && data.easterEggs is int
+        && data.easterEggs >= 0
+        && data.easterEggs <= 14
+        && data.easterIds is list
+        && data.easterIds.size() <= 14
+        && data.createdAt == request.time;
+    }
+
+    // Ranking: leitura pública; somente criação de runs válidas.
+    match /runs/{runId} {
+      allow read: if true;
+      allow create: if isValidRun(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}
