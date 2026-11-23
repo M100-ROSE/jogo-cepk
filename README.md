@@ -266,14 +266,14 @@ Na TV de verdade, o botão dourado **ACHEI!** registra a descoberta
 (na recriação, a própria recriação concede a recompensa ao tocar no
 ponto invisível — veja "Recompensa" abaixo):
 
-- **ROM não vem no repositório** (direitos autorais). Coloque **a sua** cópia
-  em **`assets/game/`** (Atari 2600, NTSC, ~4 KB — backup pessoal
-  de um cartucho seu) com um dos nomes reconhecidos: **`adventure.bin`**,
+- **A ROM já vem no repositório** (`assets/game/adventure.a26`), então no
+  deploy do **Render** a TV carrega o *Adventure* sozinha assim que você
+  interage com ela. Ainda é possível usar **a sua** cópia em
+  **`assets/game/`** com um dos nomes reconhecidos: **`adventure.bin`**,
   **`adventure.a26`**, **`adventure.rom`** ou
-  **`Adventure (1978) (Atari).zip`**. A TV tenta nessa ordem e carrega a ROM
-  sozinha assim que você interage com ela (o `.zip` vai direto para o
-  EmulatorJS, que tenta extrair; se falhar, use o seletor abaixo). Veja
-  `assets/game/README.md`.
+  **`Adventure (1978) (Atari).zip`**. A TV tenta nessa ordem (o `.zip` vai
+  direto para o EmulatorJS, que tenta extrair; se falhar, use o seletor
+  abaixo). Veja `assets/game/README.md`.
 - **Sem a ROM** (ou jogando em `file://`, ou offline), a TV abre um seletor de
   arquivo: escolha o `.bin`/`.a26`/`.rom` direto no computador — funciona até
   em `file://` e a ROM nunca sai da sua máquina.
@@ -424,7 +424,7 @@ js/stats.js           GameStats: flags de easter eggs descobertos na jornada
 js/game.js            Loop, entrada, colisões, inimigos e estados do jogo
 assets/               Sprite original do lobo e arquivos-fonte
 assets/music/         Faixas locais da playlist (criar quando for usar)
-assets/game/          Coloque AQUI a sua ROM (adventure.bin/.a26/.rom/.zip — não vai para o repo; ver assets/game/README.md)
+assets/game/          ROM do Adventure versionada (adventure.a26) para o demo no Render; ver assets/game/README.md
 shots/                Capturas de tela de teste
 ```
 

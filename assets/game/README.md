@@ -1,9 +1,18 @@
-# ROM do Adventure (Atari 2600) — NÃO incluída
+# ROM do Adventure (Atari 2600)
 
-Esta pasta é servida junto com o jogo, mas **a ROM do _Adventure_ (Atari 2600,
-NTSC, ~4 KB) não é e não pode ser distribuída neste repositório** por direitos
-autorais (Atari, 1978/1980). O jogador precisa ter a própria cópia; nenhum
-arquivo de ROM entra no git.
+Esta pasta guarda a ROM do *Adventure* (Atari 2600, NTSC, ~4 KB) usada pela
+**TV do Castelo de Gelo**.
+
+## Versão incluída no repositório
+
+`adventure.a26` está versionado para que o demo publicado no **Render** já
+suba com o emulador funcionando: basta interagir com a TV. Os direitos do jogo
+continuam sendo da Atari (1978/1980); o arquivo é mantido aqui apenas como
+homenagem educacional ao clássico.
+
+Qualquer outra ROM continua fora do git por direitos autorais
+(`.gitignore`: `*.bin`, `*.a26`, `*.rom`, `*.zip`, com exceção de
+`adventure.a26`).
 
 ## Nomes reconhecidos automaticamente
 
@@ -14,9 +23,7 @@ O jogo tenta carregar a ROM sozinho, nesta ordem:
 3. `assets/game/adventure.rom`
 4. `assets/game/Adventure (1978) (Atari).zip`
 
-O primeiro nome que responder com sucesso vira a URL de boot da TV. Se você
-colocar **a sua** cópia legalizada com um desses nomes nesta pasta, a TV sobe
-o emulador direto assim que você interage com ela.
+O primeiro nome que responder com sucesso vira a URL de boot da TV.
 
 **Nota sobre o `.zip`:** `EJS_gameUrl` aponta para a própria URL do zip e o
 EmulatorJS tenta extrair a ROM de dentro dele. Se a extração falhar (por
@@ -35,15 +42,3 @@ para servidor nenhum, fica no navegador.
 
 - Dumps de cartuchos que **você possui fisicamente** (backup pessoal).
 - Compre/jogue através de serviços oficiais que distribuam o título.
-- Não distribua a ROM: está no `.gitignore` de propósito (`assets/game/*.bin`,
-  `*.a26`, `*.rom`, `*.zip`). Este `README.md` é a única coisa versionada aqui.
-
-## O que o jogo usa
-
-- Emulador: [EmulatorJS](https://emulatorjs.com/) (core **Stella**,
-  `atari2600`), carregado de CDN (`https://www.emulatorjs.com/loader.js`), por
-  isso **é preciso internet na primeira vez** (depois o navegador pode cachear).
-- Sem ROM, a TV oferece a **recriação in-canvas** do minigame Adventure —
-  original, em pixel art própria, sem nenhum asset oficial.
-- A recompensa por descobrir **um segredo clássico do Adventure**
-  (+1 coração máximo, uma vez por jornada) é a mesma nos dois modos.
