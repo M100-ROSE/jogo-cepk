@@ -5209,7 +5209,7 @@ function drawCutscene(c, game, t) {
   px(c, 0, 0, VW, 20, '#030407');
   px(c, 0, VH - 20, VW, 20, '#030407');
 
-  drawText(c, 'LOBO CINZA  •  O CÁLICE DE OURO', VW / 2, 25, {
+  drawText(c, 'KENNEDYTO  •  O CÁLICE DE OURO', VW / 2, 25, {
     scale: 1,
     color: 'rgba(201,210,223,0.55)',
     align: 'center',
@@ -5500,7 +5500,7 @@ function drawWin(c, game, t) {
     align: 'center',
     outline: '#20170a',
   });
-  drawText(c, 'O Cálice de Ouro voltou ao altar.', VW / 2, 100, {
+  drawText(c, 'O Cálice de Ouro voltou ao altar da escola.', VW / 2, 100, {
     scale: 1,
     color: '#c9d2df',
     align: 'center',

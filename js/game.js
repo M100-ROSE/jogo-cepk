@@ -188,31 +188,33 @@ const CUTSCENES = {
       {
         bg: 'night',
         art: 'chalice',
-        title: 'O CÁLICE DE OURO',
+        title: 'O CÁLICE DA ESCOLA',
         accent: '#e6bb4f',
         lines: [
-          'Há muito tempo, o cálice guardava',
-          'a paz do reino no altar do castelo.',
+          'Na escola, o cálice de ouro guardava',
+          'a união entre alunos e professores.',
         ],
       },
       {
         bg: 'forest',
         art: 'wolf',
-        title: 'O LOBO CINZA',
+        title: 'KENNEDYTO',
         accent: '#b8e86a',
         lines: [
-          'Quando a escuridão tomou os bosques,',
-          'um lobo de uniforme escolar partiu sozinho.',
+          'Quando as sombras tomaram os corredores,',
+          'Kennedyto, de uniforme escolar, partiu',
+          'numa missão para salvar a escola.',
         ],
       },
       {
         bg: 'castle',
         art: 'key',
-        title: 'A JORNADA',
+        title: 'A MISSÃO',
         accent: '#e8e2cc',
         lines: [
           'Encontre a chave dourada,',
-          'empunhe a espada e enfrente os dragões.',
+          'empunhe a espada e enfrente os dragões',
+          'que cercam o pátio e as salas.',
         ],
       },
       {
@@ -221,8 +223,9 @@ const CUTSCENES = {
         title: 'O DESTINO',
         accent: '#ffe9a3',
         lines: [
-          'Devolva o cálice ao altar',
-          'antes que a noite consuma o reino.',
+          'Devolva o cálice ao altar da escola',
+          'antes que o último sino toque',
+          'e a escuridão domine tudo para sempre.',
         ],
       },
     ],
@@ -235,18 +238,18 @@ const CUTSCENES = {
         title: 'O COVIL',
         accent: '#ff8a2a',
         lines: [
-          'Um rugido faz a caverna tremer.',
-          '"Quem ousa perturbar meu sono?"',
+          'Um rugido ecoa sob a escola.',
+          '"Quem ousa defender este lugar?"',
         ],
       },
       {
         bg: 'cave',
         art: 'wolf',
-        title: 'O LOBO RESPONDE',
+        title: 'KENNEDYTO RESPONDE',
         accent: '#e8e2cc',
         lines: [
-          'O lobo ergue a espada.',
-          '"Vim buscar o que pertence ao reino."',
+          'Kennedyto ergue a espada.',
+          '"Vim devolver o cálice e a paz à escola."',
         ],
       },
     ],
@@ -259,18 +262,18 @@ const CUTSCENES = {
         title: 'O CÁLICE VOLTOU',
         accent: '#ffe9a3',
         lines: [
-          'A luz dourada percorre o salão',
+          'A luz dourada percorre o pátio',
           'e a escuridão recua pela primeira vez.',
         ],
       },
       {
         bg: 'night',
         art: 'wolf',
-        title: 'PAZ NO REINO',
+        title: 'A ESCOLA ESTÁ SALVA',
         accent: '#b8e86a',
         lines: [
-          'O lobo cinza observa o horizonte.',
-          'A jornada termina — por enquanto.',
+          'Kennedyto observa o horizonte.',
+          'A escola está em paz — por enquanto.',
         ],
       },
     ],
@@ -378,7 +381,19 @@ function freshEasterFlags() {
     marioUsed: false,
     // Minigame Adventure: recompensa (coração máximo) uma vez por jornada
     rpoKey: false,
+    // Salas de easter egg já visitadas: entrar na sala conta a descoberta,
+    // mesmo sem interagir com o segredo. Lido por js/stats.js.
+    seenRooms: {},
   };
+}
+
+/* Marca a sala atual como visitada para o contador de easter eggs. Chamado
+   em toda troca de sala (transição normal e teleporte por comando). */
+function markEasterRoom(st, roomId) {
+  if (!st || !roomId) return;
+  if (!st.easter) st.easter = freshEasterFlags();
+  if (!st.easter.seenRooms) st.easter.seenRooms = {};
+  st.easter.seenRooms[roomId] = true;
 }
 
 function createState() {
@@ -697,7 +712,7 @@ function resetRun(st) {
 function updateObjective(st) {
   let o;
   if (st.won) {
-    o = 'O Cálice de Ouro foi devolvido ao altar!';
+    o = 'O Cálice voltou ao altar e a escola está salva!';
   } else if (!st.hasLantern) {
     o = 'Encontre a lanterna no bosque, ao norte.';
   } else if (!st.gateUnlocked) {
@@ -831,6 +846,7 @@ function grantSecretRoom(st, room, code) {
   if (!targetRoom) return false;
   st.room = targetRoom;
   targetRoom.visited = true;
+  markEasterRoom(st, targetRoom.id);
   // projéteis pertencem à sala de origem (como em applyTransition)
   if (Array.isArray(st.projectiles)) st.projectiles.length = 0;
   const p = st.player;
@@ -2460,6 +2476,7 @@ function applyTransition(st) {
   const target = world.rooms[tr.target];
   st.room = target;
   target.visited = true;
+  markEasterRoom(st, target.id);
 
   // projéteis pertencem à sala de origem
   st.projectiles.length = 0;

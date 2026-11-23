@@ -374,6 +374,9 @@ não carregar.
   resolvem com arrays vazios; o último erro fica em `GameDB.lastError`.
 - Não são necessários índices compostos: as consultas usam um único campo
   (`time` ou `easterEggs`) e o agrupamento por dificuldade é feito no cliente.
+- O contador **OVOS** soma cada segredo cuja sala o jogador visitou na jornada
+  (entrar na sala já conta), além dos segredos ativados por interação. O código
+  Konami continua contando só quando é digitado.
 
 Formato do documento:
 
