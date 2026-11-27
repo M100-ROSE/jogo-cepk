@@ -42,13 +42,18 @@ imediatamente, sem precisar do `Enter`.
 
 ## Cutscenes
 
-O jogo tem três cenas narradas em slides, com arte procedural e texto:
+O jogo tem três cenas narradas em slides, com arte procedural e texto, além
+da cena curta do final alternativo:
 
 - **Introdução** — apresentada ao iniciar uma nova jornada, uma vez por sessão.
 - **O Covil** — toca na primeira entrada no Covil do Dragão enquanto o chefe
   estiver vivo.
 - **Final** — toca automaticamente depois de devolver o Cálice de Ouro ao altar,
   antes da tela de vitória.
+- **Casamento** — cena do final alternativo (veja
+  [O ingresso do Iron Maiden](#o-ingresso-do-iron-maiden-final-alternativo)).
+  Por enquanto são apenas **slides provisórios**: a animação planejada do
+  casamento ainda será desenhada.
 
 `Espaço`/`Enter` (ou o botão `AÇÃO` no celular) completa o texto e avança; `Esc`
 pula a cena inteira. O primeiro toque durante a digitação revela o texto por
@@ -80,7 +85,7 @@ completo.
   de sala.
 - O **coração** recupera uma vida (até o máximo da dificuldade: 3 no fácil, 2 no médio e no difícil).
 - Coloque o **Cálice de Ouro** no altar do salão para vencer.
-- O jogo termina se as vidas acabarem (3 no fácil, 2 no médio e no difícil). Seu melhor tempo fica salvo no navegador.
+- O jogo termina se as vidas acabarem (3 no fácil, 2 no médio e no difícil). Seus melhores tempos — um para o Cálice e outro para o Casamento — ficam salvos no navegador.
 
 ## Segredos
 
@@ -191,6 +196,27 @@ completo.
 - Todas as salas acima são **interpretações originais em pixel art**: usam
   apenas formas, cores e nomes genéricos como referência. Não há sprites,
   logos, músicas ou frases protegidas copiadas de nenhum jogo ou marca.
+
+### O ingresso do Iron Maiden (final alternativo)
+
+No **Santuário de Richard** (leste da Escadaria do Castelo), interaja com o
+**retrato** de Richard (AÇÃO/Espaço perto dele) para receber o **Ingresso do
+Iron Maiden**. O retrato está na parede; o túmulo continua respondendo com a
+mensagem de sempre.
+
+O ingresso ocupa a mão como qualquer outro item e é frágil:
+
+- **Só andar e trocar de sala são seguros.** Qualquer outra ação **destrói** o
+  ingresso: levar dano (mesmo aparado ou bloqueado), rolar/dash, atacar,
+  segurar a guarda, interagir com qualquer objeto e apertar `Q`.
+- Quando ele se desfaz, é preciso voltar ao **retrato de Richard** e pegar
+  outro.
+- O morcego **não** rouba o ingresso.
+
+**Final do Casamento:** entre no **Bosque Fechado** com o ingresso na mão. A
+entrega é automática ao trocar de sala — sem precisar de AÇÃO — e dispara a
+cena **Casamento**, com um final e um recorde próprios. O final alternativo não
+substitui o final do Cálice: os dois caminhos continuam disponíveis.
 
 ### Easter eggs geek (mecânicas variadas)
 
@@ -371,12 +397,21 @@ não carregar.
 - **Só vitórias são gravadas**, na coleção `runs`.
 - **Offline / `file://` / CDN bloqueado:** nada quebra. `GameDB.available()`
   retorna `false`, gravações resolvem com `{ ok: false, error }` e leituras
-  resolvem com arrays vazios; o último erro fica em `GameDB.lastError`.
+  resolvem com listas vazias; o último erro fica em `GameDB.lastError`.
 - Não são necessários índices compostos: as consultas usam um único campo
-  (`time` ou `easterEggs`) e o agrupamento por dificuldade é feito no cliente.
+  (`time` ou `easterEggs`) e o agrupamento por final e por dificuldade é feito
+  no cliente.
 - O contador **OVOS** soma cada segredo cuja sala o jogador visitou na jornada
   (entrar na sala já conta), além dos segredos ativados por interação. O código
   Konami continua contando só quando é digitado.
+- Cada run registra o seu **final** (`chalice` ou `wedding`). A aba **MELHOR
+  TEMPO** tem um seletor **CÁLICE/CASAMENTO**: cada final mostra o seu próprio
+  melhor tempo por dificuldade (`GameDB.getBestTimes()` devolve
+  `{ chalice: { facil, medio, dificil }, wedding: { facil, medio, dificil } }`).
+  Os recordes locais também são separados: `lobocinza_best` para o Cálice e
+  `lobocinza_best_casamento` para o Casamento. O campo `ending` também é
+  validado em `firestore.rules`, mas é opcional em documentos antigos (que
+  caem em `chalice`).
 
 Formato do documento:
 
@@ -385,6 +420,7 @@ Formato do documento:
   name: 'Lobo',            // string, 1..16 caracteres
   time: 123.45,            // número, segundos
   difficulty: 'medio',     // 'facil' | 'medio' | 'dificil'
+  ending: 'chalice',       // 'chalice' | 'wedding'
   easterEggs: 3,           // inteiro, 0..14
   easterIds: ['alien', 'batman', 'rpo'],
   createdAt: <serverTimestamp>

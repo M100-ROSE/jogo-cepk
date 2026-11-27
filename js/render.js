@@ -3965,6 +3965,27 @@ function drawItemIcon(c, type, x, y, s = 1, t = 0) {
     px(c, -1, -8, 2, 16, '#ff8a2a');
     px(c, -1, -2, 2, 5, '#fff6d0');
     px(c, -2, 3, 4, 2, '#c94a3f');
+  } else if (type === 'maiden_ticket') {
+    // canhoto de ingresso (arte original): papel claro, borda dourada,
+    // picote lateral, faixa vermelha e uma nota musical simples.
+    px(c, -9, -7, 19, 15, '#a97c25'); // borda dourada externa
+    px(c, -9, -7, 19, 1, '#e6bb4f');
+    px(c, -8, -6, 17, 13, '#f4eede'); // papel
+    px(c, -8, -6, 17, 1, '#fffaf0'); // brilho superior
+    px(c, -8, 6, 17, 1, '#d6cdb8'); // sombra inferior
+    // faixa vermelha
+    px(c, -8, 2, 12, 3, '#c0392b');
+    px(c, -8, 2, 12, 1, '#e05a4a');
+    // picote lateral (tracejado separando o canhoto)
+    for (let py = -6; py < 7; py += 2) px(c, 4, py, 1, 1, '#b8ae96');
+    // nota musical no talão
+    px(c, -4, -4, 1, 6, '#3a2a1a');
+    px(c, -5, 1, 3, 2, '#3a2a1a');
+    px(c, -2, -4, 2, 1, '#3a2a1a');
+    px(c, -2, -3, 1, 1, '#3a2a1a');
+    // brilho no canhoto
+    px(c, 6, -3, 1, 3, '#e6bb4f');
+    px(c, 7, -1, 1, 1, '#e6bb4f');
   }
   c.restore();
 }
@@ -3978,6 +3999,8 @@ function drawWorldItem(c, item, t) {
   const glowColor =
     item.type === 'chalice' || item.type === 'key' || item.type === 'lantern'
       ? '230,187,79'
+      : item.type === 'maiden_ticket'
+      ? '216,74,58'
       : item.type === 'heart'
       ? '224,90,74'
       : '205,211,220';
@@ -5181,6 +5204,91 @@ function drawCutsceneAltar(c, cx, cy, t) {
   drawItemIcon(c, 'chalice', cx, y - 12 + Math.sin(t * 1.8) * 2, 2.6, t);
 }
 
+function drawCutsceneWedding(c, cx, cy, t) {
+  // Placeholder da animação do casamento — será substituída pela animação planejada.
+  const pulse = 0.6 + Math.sin(t * 2.2) * 0.4;
+
+  // brilho suave de fundo
+  const glow = c.createRadialGradient(cx, cy + 4, 4, cx, cy + 4, 52);
+  glow.addColorStop(0, `rgba(255,220,140,${0.16 + 0.06 * pulse})`);
+  glow.addColorStop(1, 'rgba(255,220,140,0)');
+  c.fillStyle = glow;
+  c.fillRect(cx - 52, cy - 40, 104, 84);
+
+  // sombra no chão
+  c.globalAlpha = 0.3;
+  pixelEllipse(c, cx, cy + 27, 42, 6, '#000');
+  c.globalAlpha = 1;
+
+  // arco: colunas e topo em degraus
+  const arcTop = cy - 18;
+  const arcBase = cy + 26;
+  px(c, cx - 31, arcTop + 2, 3, arcBase - arcTop - 2, '#b8a97e');
+  px(c, cx - 31, arcTop + 2, 1, arcBase - arcTop - 2, '#e6d9b0');
+  px(c, cx + 28, arcTop + 2, 3, arcBase - arcTop - 2, '#b8a97e');
+  px(c, cx + 30, arcTop + 2, 1, arcBase - arcTop - 2, '#8a7d55');
+  px(c, cx - 28, arcTop, 56, 2, '#c9ba8c');
+  px(c, cx - 24, arcTop - 2, 48, 2, '#d8caa0');
+  px(c, cx - 16, arcTop - 4, 32, 2, '#e6d9b0');
+  px(c, cx - 6, arcTop - 5, 12, 1, '#f4ecc8');
+  // detalhes florais discretos no arco
+  for (let i = 0; i < 6; i++) {
+    const ax = cx - 20 + i * 8;
+    px(c, ax, arcTop - 1, 2, 2, i % 2 ? '#8fbf7a' : '#d96d7a');
+  }
+
+  // noivo (terno escuro)
+  px(c, cx - 14, cy + 2, 9, 14, '#2c3444');
+  px(c, cx - 14, cy + 2, 9, 2, '#3f4a5e');
+  px(c, cx - 12, cy + 7, 5, 2, '#e8e2cc');
+  px(c, cx - 11, cy + 8, 2, 5, '#a83228');
+  px(c, cx - 13, cy - 5, 7, 7, '#f0c9a0');
+  px(c, cx - 13, cy - 6, 7, 2, '#3a2a1a');
+  px(c, cx - 11, cy - 2, 1, 1, '#2a201a');
+  px(c, cx - 14, cy + 16, 4, 6, '#222a38');
+  px(c, cx - 9, cy + 16, 4, 6, '#222a38');
+
+  // noiva (vestido claro + véu translúcido atrás da cabeça)
+  px(c, cx + 5, cy + 4, 9, 12, '#f4eede');
+  px(c, cx + 3, cy + 14, 13, 8, '#fffaf0');
+  px(c, cx + 3, cy + 21, 13, 1, '#e2d8c4');
+  c.globalAlpha = 0.45;
+  px(c, cx + 4, cy - 8, 11, 13, '#ffffff');
+  px(c, cx + 3, cy - 6, 2, 15, '#ffffff');
+  c.globalAlpha = 1;
+  px(c, cx + 7, cy - 5, 7, 7, '#f0c9a0');
+  px(c, cx + 7, cy - 6, 7, 2, '#5a3a22');
+  px(c, cx + 10, cy - 2, 1, 1, '#2a201a');
+  px(c, cx + 12, cy + 2, 2, 2, '#c0392b'); // buquê
+
+  // confete pulsando
+  const conf = [
+    [cx - 34, cy - 20, '#e6bb4f'],
+    [cx - 22, cy - 22, '#d96d7a'],
+    [cx - 8, cy - 21, '#8fbf7a'],
+    [cx + 8, cy - 20, '#e6bb4f'],
+    [cx + 22, cy - 22, '#d96d7a'],
+    [cx + 33, cy - 19, '#8fbf7a'],
+    [cx - 27, cy - 13, '#d96d7a'],
+    [cx + 27, cy - 12, '#e6bb4f'],
+  ];
+  for (let i = 0; i < conf.length; i++) {
+    const pp = (Math.sin(t * 3 + i * 1.3) + 1) * 0.5;
+    c.globalAlpha = 0.35 + pp * 0.65;
+    px(c, conf[i][0], conf[i][1] + Math.sin(t * 2 + i) * 2, 2, 2, conf[i][2]);
+  }
+  c.globalAlpha = 1;
+
+  // coração pulsando sobre os noivos
+  const hp = 0.7 + Math.sin(t * 2.4) * 0.3;
+  c.globalAlpha = hp;
+  px(c, cx - 2, cy - 13, 2, 2, '#e05a4a');
+  px(c, cx + 1, cy - 13, 2, 2, '#e05a4a');
+  px(c, cx - 2, cy - 12, 5, 2, '#e05a4a');
+  px(c, cx - 1, cy - 10, 3, 1, '#e05a4a');
+  c.globalAlpha = 1;
+}
+
 function drawCutsceneArt(c, art, cx, cy, t, game) {
   const glow = c.createRadialGradient(cx, cy, 0, cx, cy, 70);
   glow.addColorStop(0, 'rgba(230,187,79,0.16)');
@@ -5195,6 +5303,7 @@ function drawCutsceneArt(c, art, cx, cy, t, game) {
   else if (art === 'wolf') drawCutsceneWolf(c, cx, cy, t);
   else if (art === 'dragon') drawCutsceneDragon(c, cx, cy, t);
   else if (art === 'altar') drawCutsceneAltar(c, cx, cy, t);
+  else if (art === 'wedding') drawCutsceneWedding(c, cx, cy, t);
 }
 
 function drawCutscene(c, game, t) {
@@ -5473,6 +5582,7 @@ function drawGameOver(c, game, t) {
 }
 
 function drawWin(c, game, t) {
+  const wedding = !!game && game.ending === 'wedding';
   c.fillStyle = 'rgba(4,6,9,0.8)';
   c.fillRect(0, 0, VW, VH);
   panel(c, 52, 52, 296, 206, true);
@@ -5494,19 +5604,31 @@ function drawWin(c, game, t) {
   c.globalAlpha = 1;
   c.restore();
 
-  drawText(c, 'VOCÊ VENCEU!', VW / 2, 64, {
-    scale: 3,
+  drawText(c, wedding ? 'FINAL: O CASAMENTO' : 'VOCÊ VENCEU!', VW / 2, 64, {
+    scale: wedding ? 2 : 3,
     color: C.goldLight,
     align: 'center',
     outline: '#20170a',
   });
-  drawText(c, 'O Cálice de Ouro voltou ao altar da escola.', VW / 2, 100, {
-    scale: 1,
-    color: '#c9d2df',
-    align: 'center',
-  });
+  drawText(
+    c,
+    wedding
+      ? 'Cesar e Jayne se casaram.'
+      : 'O Cálice de Ouro voltou ao altar da escola.',
+    VW / 2,
+    100,
+    {
+      scale: 1,
+      color: '#c9d2df',
+      align: 'center',
+    }
+  );
 
-  drawItemIcon(c, 'chalice', VW / 2, 132, 2.2, t);
+  if (wedding) {
+    drawCutsceneWedding(c, VW / 2, 132, t);
+  } else {
+    drawItemIcon(c, 'chalice', VW / 2, 132, 2.2, t);
+  }
 
   drawText(c, 'Tempo: ' + formatTime(game.elapsed), VW / 2, 168, {
     scale: 1,
@@ -5518,7 +5640,9 @@ function drawWin(c, game, t) {
     color: '#9aa7b8',
     align: 'center',
   });
-  drawText(c, 'Melhor tempo: ' + formatTime(game.bestTime || game.elapsed), VW / 2, 196, {
+  const bestLabel = wedding ? 'Melhor tempo (Casamento): ' : 'Melhor tempo: ';
+  const bestValue = wedding ? game.bestWeddingTime || game.elapsed : game.bestTime || game.elapsed;
+  drawText(c, bestLabel + formatTime(bestValue), VW / 2, 196, {
     scale: 1,
     color: '#c9a24a',
     align: 'center',

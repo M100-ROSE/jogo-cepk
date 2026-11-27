@@ -13,6 +13,7 @@
 (function (root) {
   var RUNS_COLLECTION = 'runs';
   var VALID_DIFFICULTIES = ['facil', 'medio', 'dificil'];
+  var VALID_ENDINGS = ['chalice', 'wedding'];
   var MAX_EASTER_EGGS = 14;
   var MAX_NAME_LENGTH = 16;
 
@@ -64,7 +65,8 @@
     return ids;
   }
 
-  /* Valida e converte a entrada. Retorna { run } ou { error }. */
+  /* Valida e converte a entrada. O final (`ending`) é opcional nos documentos
+     antigos e cai em 'chalice'. Retorna { run } ou { error }. */
   function normalizeRun(input) {
     var data = input || {};
 
@@ -87,11 +89,15 @@
       return { error: 'Easter eggs inválidos: informe um inteiro entre 0 e 14.' };
     }
 
+    // Final ausente/inválido (documentos antigos) cai no Cálice.
+    var ending = VALID_ENDINGS.indexOf(data.ending) === -1 ? 'chalice' : data.ending;
+
     return {
       run: {
         name: name,
         time: Math.round(time * 100) / 100,
         difficulty: difficulty,
+        ending: ending,
         easterEggs: easterEggs,
         easterIds: normalizeEasterIds(data.easterIds),
       },
@@ -110,6 +116,7 @@
       name: typeof source.name === 'string' ? source.name : '',
       time: typeof source.time === 'number' ? source.time : 0,
       difficulty: source.difficulty,
+      ending: VALID_ENDINGS.indexOf(source.ending) === -1 ? 'chalice' : source.ending,
       easterEggs: typeof source.easterEggs === 'number' ? source.easterEggs : 0,
       easterIds: Array.isArray(source.easterIds) ? source.easterIds.slice() : [],
       createdAt: createdAt || null,
@@ -190,6 +197,7 @@
           name: normalized.run.name,
           time: normalized.run.time,
           difficulty: normalized.run.difficulty,
+          ending: normalized.run.ending,
           easterEggs: normalized.run.easterEggs,
           easterIds: normalized.run.easterIds,
           createdAt: createdAt,
@@ -203,13 +211,17 @@
       }
     },
 
-    /* Top N por dificuldade, ordenado por tempo ascendente.
+    /* Top N por final e por dificuldade, ordenado por tempo ascendente.
+       Retorna { chalice: { facil, medio, dificil }, wedding: { facil, medio, dificil } }.
        Usa apenas orderBy('time') — sem índice composto — e agrupa no cliente.
-       Em erro resolve com as três listas vazias. */
+       Em erro resolve com a mesma estrutura de listas vazias. */
     getBestTimes: async function getBestTimes(limitPerDifficulty) {
       GameDB.lastError = null;
       var perDifficulty = normalizeLimit(limitPerDifficulty, 10, 100);
-      var empty = { facil: [], medio: [], dificil: [] };
+      var empty = {
+        chalice: { facil: [], medio: [], dificil: [] },
+        wedding: { facil: [], medio: [], dificil: [] },
+      };
 
       try {
         var store = init();
@@ -218,23 +230,32 @@
           return empty;
         }
 
-        // Busca uma janela global maior para conseguir até N por dificuldade.
-        var fetchLimit = Math.max(perDifficulty * 10, 100);
+        // Janela global maior: até N por final e por dificuldade (6 grupos).
+        var fetchLimit = Math.max(perDifficulty * 20, 400);
         var snapshot = await store
           .collection(RUNS_COLLECTION)
           .orderBy('time', 'asc')
           .limit(fetchLimit)
           .get();
 
-        var groups = { facil: [], medio: [], dificil: [] };
+        var groups = {
+          chalice: { facil: [], medio: [], dificil: [] },
+          wedding: { facil: [], medio: [], dificil: [] },
+        };
         snapshot.forEach(function (doc) {
           var run = toRun(doc.id, doc.data());
-          if (groups[run.difficulty]) groups[run.difficulty].push(run);
+          var ending = VALID_ENDINGS.indexOf(run.ending) === -1 ? 'chalice' : run.ending;
+          if (groups[ending] && groups[ending][run.difficulty]) {
+            groups[ending][run.difficulty].push(run);
+          }
         });
 
-        VALID_DIFFICULTIES.forEach(function (key) {
-          groups[key].sort(function (a, b) { return a.time - b.time; });
-          groups[key] = groups[key].slice(0, perDifficulty);
+        VALID_ENDINGS.forEach(function (endingKey) {
+          VALID_DIFFICULTIES.forEach(function (key) {
+            var list = groups[endingKey][key];
+            list.sort(function (a, b) { return a.time - b.time; });
+            groups[endingKey][key] = list.slice(0, perDifficulty);
+          });
         });
 
         return groups;

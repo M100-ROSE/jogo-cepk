@@ -278,6 +278,31 @@ const CUTSCENES = {
       },
     ],
   },
+  wedding: {
+    // TODO: substituir pela animação planejada do casamento.
+    slides: [
+      {
+        bg: 'altar',
+        art: 'wedding',
+        title: 'UM CONVITE INESPERADO',
+        accent: '#e86aa0',
+        lines: [
+          'O ingresso levou Kennedyto a um lugar inesperado.',
+          'Sob as luzes, duas histórias se encontram.',
+        ],
+      },
+      {
+        bg: 'night',
+        art: 'wedding',
+        title: 'CESAR & JAYNE',
+        accent: '#ffe9a3',
+        lines: [
+          'Cesar e Jayne trocam os votos diante do reino.',
+          'Um final diferente — e inesquecível.',
+        ],
+      },
+    ],
+  },
 };
 
 /* Defesa e rolamento */
@@ -324,6 +349,24 @@ function loadBest() {
 function saveBest(v) {
   try {
     localStorage.setItem('lobocinza_best', String(v));
+  } catch (e) {
+    /* sem localStorage */
+  }
+}
+
+/* Recorde do final alternativo (Casamento) — independente do Cálice. */
+function loadBestWedding() {
+  try {
+    const v = localStorage.getItem('lobocinza_best_casamento');
+    return v ? parseFloat(v) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function saveBestWedding(v) {
+  try {
+    localStorage.setItem('lobocinza_best_casamento', String(v));
   } catch (e) {
     /* sem localStorage */
   }
@@ -463,6 +506,8 @@ function createState() {
     showMap: false,
     toast: { text: '', time: 0, dur: 0 },
     bestTime: loadBest(),
+    bestWeddingTime: loadBestWedding(),
+    ending: 'chalice',
     playerName: loadPlayerName() || 'Lobo',
     runSaved: false,
     runSaveState: null,
@@ -580,6 +625,7 @@ function resetRun(st) {
   }
 
   st.held = null;
+  st.ending = 'chalice';
   st.hasLantern = false;
   st.gateUnlocked = false;
   st.gateMsgCd = 0;
@@ -712,7 +758,9 @@ function resetRun(st) {
 function updateObjective(st) {
   let o;
   if (st.won) {
-    o = 'O Cálice voltou ao altar e a escola está salva!';
+    o = st.ending === 'wedding'
+      ? 'Cesar e Jayne se casaram. Um final inesperado!'
+      : 'O Cálice voltou ao altar e a escola está salva!';
   } else if (!st.hasLantern) {
     o = 'Encontre a lanterna no bosque, ao norte.';
   } else if (!st.gateUnlocked) {
@@ -847,6 +895,8 @@ function grantSecretRoom(st, room, code) {
   st.room = targetRoom;
   targetRoom.visited = true;
   markEasterRoom(st, targetRoom.id);
+  // Teleporte também pode entregar o ingresso ao Bosque Fechado.
+  if (maybeTriggerMaidenEnding(st)) return true;
   // projéteis pertencem à sala de origem (como em applyTransition)
   if (Array.isArray(st.projectiles)) st.projectiles.length = 0;
   const p = st.player;
@@ -904,6 +954,64 @@ function grantSecretWeapon(st, weaponKey) {
   spawnParticles(st, p.x, p.y - 18, def.color, 16, { speed: 50, life: 0.7 });
   spawnParticles(st, p.x, p.y - 18, '#fff6d0', 8, { speed: 34, life: 0.55 });
   toast(st, 'Arma secreta: ' + def.label + '!', 3);
+  return true;
+}
+
+/* ------------------------------------------------------------------ */
+/* Final alternativo: Casamento de Cesar e Jayne                      */
+/* ------------------------------------------------------------------ */
+
+/* Cria o ingresso do Iron Maiden na mão do jogador. Não entra em ITEM_DEFS:
+   só existe por esta interação e nunca fica no chão (Q/dano o destroem). */
+function giveMaidenTicket(st) {
+  const p = st.player;
+  const item = {
+    id: 'maiden_ticket',
+    type: 'maiden_ticket',
+    label: 'Ingresso do Iron Maiden',
+    short: 'Ingresso',
+    room: st.room.id,
+    x: p.x,
+    y: p.y - 6,
+    taken: true,
+    picked: true,
+    holder: 'player',
+    bob: Math.random() * Math.PI * 2,
+  };
+  st.held = item;
+  st.pickupCd = 0.6;
+  Sound.sfx('pickup');
+  spawnParticles(st, p.x, p.y - 18, '#e8e0cc', 12, { speed: 44, life: 0.6 });
+  spawnParticles(st, p.x, p.y - 18, '#c94a3f', 8, { speed: 32, life: 0.5 });
+  toast(st, 'Ingresso do Iron Maiden!', 2.6);
+  return item;
+}
+
+/* Destrói o ingresso se ele estiver na mão. Retorna true se quebrou.
+   Chamado em toda ação destrutiva (dano, dash, ataque, guarda, interagir, Q). */
+function breakMaidenTicket(st) {
+  if (!st.held || st.held.type !== 'maiden_ticket') return false;
+  st.held.taken = true;
+  st.held.holder = null;
+  st.held = null;
+  Sound.sfx('drop');
+  spawnParticles(st, st.player.x, st.player.y - 16, '#e8e0cc', 14, { speed: 60, life: 0.7 });
+  spawnParticles(st, st.player.x, st.player.y - 16, '#c94a3f', 8, { speed: 42, life: 0.6 });
+  toast(st, 'O ingresso se desfez! Volte ao Santuário de Richard para pegar outro.', 3.4);
+  return true;
+}
+
+/* Entrega automática: entrar no Bosque Fechado com o ingresso na mão
+   dispara o final do casamento. Devolve true quando o final foi disparado. */
+function maybeTriggerMaidenEnding(st) {
+  if (st.room.id !== 'bosque_fechado') return false;
+  if (!st.held || st.held.type !== 'maiden_ticket') return false;
+  if (st.won) return false;
+  st.held.taken = true;
+  st.held.holder = null;
+  st.held = null;
+  st.transition = null;
+  winGame(st, 'wedding');
   return true;
 }
 
@@ -1629,6 +1737,7 @@ function updateGuard(st, dt) {
   }
 
   if (!p.guarding) {
+    breakMaidenTicket(st);
     p.guarding = true;
     p.guardT = 0;
   } else {
@@ -1668,6 +1777,9 @@ function startRoll(st, touchDir) {
   if (!st || st.mode !== 'play' || st.transition) return false;
   const p = st.player;
   if (p.rollT > 0 || p.rollCd > 0) return false;
+
+  // O dash destrói o ingresso, mas continua normalmente.
+  breakMaidenTicket(st);
 
   // Interrompe a guarda sem marcá-la como "quebrada": se Shift/DEF continuar
   // pressionado, a guarda volta sozinha ao terminar o rolamento.
@@ -2176,6 +2288,8 @@ function updateAdventure(st, dt) {
 
 function doAction(st) {
   if (st.transition) return;
+  // Qualquer interação destrói o ingresso do Iron Maiden.
+  const brokeTicket = breakMaidenTicket(st);
   const p = st.player;
 
   // Descobrir a passagem secreta da escadaria (parede rachada)
@@ -2201,8 +2315,21 @@ function doAction(st) {
       return;
     }
     if (dist(p.x, p.y, 200, 118) < 80) {
-      toast(st, 'EM MEMÓRIA DE RICHARD', 3);
-      Sound.sfx('toast');
+      if (brokeTicket) return; // toast de quebra já emitido
+      if (st.ending === 'wedding') {
+        toast(st, 'O show já começou.', 2.4);
+        return;
+      }
+      if (st.held && st.held.type === 'maiden_ticket') {
+        toast(st, 'O ingresso já está com você. Leve-o ao Bosque Fechado.', 3);
+        return;
+      }
+      if (st.held) {
+        toast(st, 'Solte o que está carregando (Q) para pegar o ingresso.', 3);
+        return;
+      }
+      giveMaidenTicket(st);
+      toast(st, 'Ingresso do Iron Maiden. Leve-o ao Bosque Fechado — só andar e trocar de sala são seguros.', 4.2);
       return;
     }
   }
@@ -2293,6 +2420,8 @@ function doAction(st) {
 /* Inicia um golpe de arma. kind: 'light' | 'heavy' */
 function tryAttack(st, kind) {
   if (!st || st.transition) return;
+  // Atacar destrói o ingresso (segue sem arma, portanto retorna abaixo).
+  breakMaidenTicket(st);
   const weapon = st.held ? WEAPON_DEFS[st.held.type] : null;
   if (!weapon) return;
   const p = st.player;
@@ -2357,6 +2486,11 @@ function playerCanHitDragon(st, e, def) {
 
 function dropItem(st) {
   if (!st.held || st.transition) return;
+  // Q destrói o ingresso em vez de largá-lo no chão.
+  if (st.held.type === 'maiden_ticket') {
+    breakMaidenTicket(st);
+    return;
+  }
   const p = st.player;
   const dir = DIRS[p.facing] || DIRS.down;
   const it = st.held;
@@ -2477,6 +2611,8 @@ function applyTransition(st) {
   st.room = target;
   target.visited = true;
   markEasterRoom(st, target.id);
+  // Entrega automática do final do casamento ao entrar no Bosque Fechado.
+  if (maybeTriggerMaidenEnding(st)) return;
 
   // projéteis pertencem à sala de origem
   st.projectiles.length = 0;
@@ -2978,6 +3114,10 @@ function hurtPlayer(st, fromX, fromY, source) {
   if (p.rollInvuln > 0) return { result: 'roll', damage: 0 };
   if (p.invuln > 0) return { result: 'invuln', damage: 0 };
 
+  // Qualquer dano que não foi ignorado por i-frames destrói o ingresso,
+  // inclusive golpes aparados/bloqueados pelo escudo ou pela guarda.
+  breakMaidenTicket(st);
+
   const front = guardCoversSource(p, fromX, fromY);
 
   // PARRY: guarda recém-iniciada e golpe vindo da frente
@@ -3144,7 +3284,7 @@ function updateBat(st, dt) {
     return;
   }
 
-  if (d < 18 && st.held && b.cd <= 0 && Math.random() < diff.batSteal) {
+  if (d < 18 && st.held && st.held.type !== 'maiden_ticket' && b.cd <= 0 && Math.random() < diff.batSteal) {
     // rouba o item
     const it = st.held;
     const dest = ['labirinto', 'cripta', 'bosque_antigo', 'pantano', 'ruinas'][
@@ -3503,14 +3643,20 @@ function update(st, dt) {
   }
 }
 
-function winGame(st) {
+function winGame(st, ending = 'chalice') {
+  st.ending = ending;
   st.won = true;
   st.player.rollT = 0;
   st.player.rollInvuln = 0;
   clearGuard(st.player);
   Sound.pauseMusic();
   Sound.sfx('win');
-  if (!st.bestTime || st.elapsed < st.bestTime) {
+  if (ending === 'wedding') {
+    if (!st.bestWeddingTime || st.elapsed < st.bestWeddingTime) {
+      st.bestWeddingTime = st.elapsed;
+      saveBestWedding(st.elapsed);
+    }
+  } else if (!st.bestTime || st.elapsed < st.bestTime) {
     st.bestTime = st.elapsed;
     saveBest(st.elapsed);
   }
@@ -3527,6 +3673,7 @@ function winGame(st) {
         name: st.playerName || loadPlayerName() || 'Lobo',
         time: st.elapsed,
         difficulty: st.difficulty,
+        ending: st.ending,
         easterEggs: stats ? stats.countEasterEggs(st) : 0,
         easterIds: stats ? stats.collectedEasterIds(st) : [],
       };
@@ -3554,7 +3701,7 @@ function winGame(st) {
   spawnParticles(st, ALTAR.x, ALTAR.y - 20, '#ffe9a3', 40, { speed: 110, life: 1.4 });
   updateObjective(st);
   // A tela de vitória só aparece depois da cena final.
-  startCutscene(st, 'ending', 'win');
+  startCutscene(st, st.ending === 'wedding' ? 'wedding' : 'ending', 'win');
 }
 
 /* ------------------------------------------------------------------ */

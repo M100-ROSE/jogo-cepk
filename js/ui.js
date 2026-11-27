@@ -21,17 +21,20 @@
   var rankingTimesPanel = null;
   var rankingEasterPanel = null;
   var rankingFilters = null;
+  var rankingEndings = null;
   var rankingTimesList = null;
   var rankingTimesStatus = null;
   var rankingEasterList = null;
   var rankingEasterStatus = null;
   var rankingTabs = [];
   var rankingFilterButtons = [];
+  var rankingEndingButtons = [];
 
   var lastFocus = null;
   var nameOnConfirm = null;
   var activeTab = 'times';
   var activeDiff = 'facil';
+  var activeEnding = 'chalice';
   var rankingRequest = 0;
   var rankingState = 'idle';
   var rankingData = null;
@@ -214,8 +217,16 @@
 
   function emptyTimes() {
     var groups = rankingData && rankingData.times ? rankingData.times : null;
-    var list = groups && Array.isArray(groups[activeDiff]) ? groups[activeDiff] : [];
+    var byEnding = groups && groups[activeEnding] ? groups[activeEnding] : null;
+    var list = byEnding && Array.isArray(byEnding[activeDiff]) ? byEnding[activeDiff] : [];
     return list;
+  }
+
+  function emptyTimesData() {
+    return {
+      chalice: { facil: [], medio: [], dificil: [] },
+      wedding: { facil: [], medio: [], dificil: [] },
+    };
   }
 
   function renderTimes() {
@@ -313,7 +324,21 @@
     if (rankingTimesPanel) rankingTimesPanel.hidden = activeTab !== 'times';
     if (rankingEasterPanel) rankingEasterPanel.hidden = activeTab !== 'easter';
     if (rankingFilters) rankingFilters.hidden = activeTab !== 'times';
+    if (rankingEndings) rankingEndings.hidden = activeTab !== 'times';
     renderRanking();
+  }
+
+  function setEnding(ending) {
+    if (ending !== 'wedding' && ending !== 'chalice') ending = 'chalice';
+    activeEnding = ending;
+    for (var i = 0; i < rankingEndingButtons.length; i++) {
+      var btn = rankingEndingButtons[i];
+      btn.setAttribute(
+        'aria-pressed',
+        btn.getAttribute('data-ending') === ending ? 'true' : 'false'
+      );
+    }
+    renderTimes();
   }
 
   function setDiff(diff) {
@@ -365,20 +390,25 @@
     }, 8000);
 
     Promise.all([
-      safe(db.getBestTimes(10), { facil: [], medio: [], dificil: [] }),
+      safe(db.getBestTimes(10), emptyTimesData()),
       safe(db.getTopEaster(10), []),
     ]).then(
       function (results) {
         window.clearTimeout(timeoutId);
         if (request !== rankingRequest) return;
-        var times = results[0] || { facil: [], medio: [], dificil: [] };
+        var times = results[0] || emptyTimesData();
         var top = results[1] || [];
         rankingData = { times: times, topEaster: top };
 
         var total = 0;
-        total += Array.isArray(times.facil) ? times.facil.length : 0;
-        total += Array.isArray(times.medio) ? times.medio.length : 0;
-        total += Array.isArray(times.dificil) ? times.dificil.length : 0;
+        var endings = ['chalice', 'wedding'];
+        for (var e = 0; e < endings.length; e++) {
+          var group = times[endings[e]];
+          if (!group) continue;
+          total += Array.isArray(group.facil) ? group.facil.length : 0;
+          total += Array.isArray(group.medio) ? group.medio.length : 0;
+          total += Array.isArray(group.dificil) ? group.dificil.length : 0;
+        }
         total += Array.isArray(top) ? top.length : 0;
 
         if (total === 0 && db.lastError) {
@@ -450,6 +480,7 @@
     rankingTimesPanel = document.getElementById('ranking-times');
     rankingEasterPanel = document.getElementById('ranking-easter');
     rankingFilters = document.getElementById('ranking-filters');
+    rankingEndings = document.getElementById('ranking-endings');
     rankingTimesList = document.getElementById('ranking-times-list');
     rankingTimesStatus = document.getElementById('ranking-times-status');
     rankingEasterList = document.getElementById('ranking-easter-list');
@@ -459,6 +490,8 @@
     rankingTabs = Array.prototype.slice.call(tabNodes);
     var filterNodes = document.querySelectorAll('#ranking-filters button');
     rankingFilterButtons = Array.prototype.slice.call(filterNodes);
+    var endingNodes = document.querySelectorAll('#ranking-endings button');
+    rankingEndingButtons = Array.prototype.slice.call(endingNodes);
 
     if (nameForm) {
       nameForm.addEventListener('submit', function (event) {
@@ -528,6 +561,14 @@
           setDiff(btn.getAttribute('data-diff'));
         });
       })(rankingFilterButtons[j]);
+    }
+
+    for (var k = 0; k < rankingEndingButtons.length; k++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          setEnding(btn.getAttribute('data-ending'));
+        });
+      })(rankingEndingButtons[k]);
     }
 
     var rankBtn = document.getElementById('ranking-btn');
