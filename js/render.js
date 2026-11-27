@@ -5289,6 +5289,104 @@ function drawCutsceneWedding(c, cx, cy, t) {
   c.globalAlpha = 1;
 }
 
+/* Placeholder: a sombra da escola. Silhueta escura sobre o prédio. */
+function drawCutsceneShadow(c, cx, cy, t) {
+  // brilho sombrio de fundo
+  const glow = c.createRadialGradient(cx, cy + 4, 4, cx, cy + 4, 52);
+  glow.addColorStop(0, `rgba(120,80,120,${0.16 + 0.06 * Math.sin(t * 2.2)})`);
+  glow.addColorStop(1, 'rgba(120,80,120,0)');
+  c.fillStyle = glow;
+  c.fillRect(cx - 52, cy - 40, 104, 84);
+
+  // chão escuro
+  c.globalAlpha = 0.5;
+  pixelEllipse(c, cx, cy + 27, 42, 6, '#1a121a');
+  c.globalAlpha = 1;
+
+  // silhueta da escola (arco invertido, apagado)
+  const arcTop = cy - 18;
+  const arcBase = cy + 26;
+  px(c, cx - 31, arcTop + 2, 3, arcBase - arcTop - 2, '#2c1a2c');
+  px(c, cx - 31, arcTop + 2, 1, arcBase - arcTop - 2, '#1a0e1a');
+  px(c, cx + 28, arcTop + 2, 3, arcBase - arcTop - 2, '#2c1a2c');
+  px(c, cx + 30, arcTop + 2, 1, arcBase - arcTop - 2, '#1a0e1a');
+  px(c, cx - 28, arcTop, 56, 2, '#4a2a4a');
+  px(c, cx - 24, arcTop - 2, 48, 2, '#5a3a5a');
+  px(c, cx - 16, arcTop - 4, 32, 2, '#6a4a6a');
+
+  // sombra gigante cobrindo a cena
+  const shadowPulse = 0.55 + Math.sin(t * 1.8) * 0.25;
+  px(c, cx - 40, cy + 4, 80, 22, '#100810');
+  px(c, cx - 20, cy - 30, 40, 38, '#0a040a');
+
+  // olhos brilhantes da sombra
+  const eyeAlpha = 0.7 + Math.sin(t * 3) * 0.3;
+  c.globalAlpha = eyeAlpha;
+  px(c, cx - 8, cy - 16, 3, 2, '#ff5a4a');
+  px(c, cx + 5, cy - 16, 3, 2, '#ff5a4a');
+  px(c, cx - 9, cy - 18, 5, 1, '#ff5a4a');
+  px(c, cx + 4, cy - 18, 5, 1, '#ff5a4a');
+  c.globalAlpha = 1;
+
+  // partículas de cinza subindo
+  for (let i = 0; i < 4; i++) {
+    const fx = cx - 20 + i * 13;
+    const fy = cy + 6 - Math.sin(t * 2 + i) * 8;
+    px(c, fx, fy, 2, 2, '#5a3a5a');
+  }
+}
+
+/* Placeholder: foto de Lito Souza. Usa LITO_IMG se carregada. */
+function drawCutsceneLito(c, cx, cy, t) {
+  // brilho de altar ao redor
+  const glow = c.createRadialGradient(cx, cy + 4, 4, cx, cy + 4, 52);
+  glow.addColorStop(0, `rgba(230,226,204,${0.2 + 0.06 * Math.sin(t * 1.6)})`);
+  glow.addColorStop(1, 'rgba(230,226,204,0)');
+  c.fillStyle = glow;
+  c.fillRect(cx - 52, cy - 40, 104, 84);
+
+  // chão
+  c.globalAlpha = 0.5;
+  pixelEllipse(c, cx, cy + 27, 42, 6, '#2c261e');
+  c.globalAlpha = 1;
+
+  // quadro/foto central
+  const frameW = 58;
+  const frameH = 46;
+  px(c, cx - frameW / 2, cy - frameH / 2, frameW, frameH, '#8a7c5e');
+  px(c, cx - frameW / 2 + 2, cy - frameH / 2 + 2, frameW - 4, frameH - 4, '#2a1e16');
+  px(c, cx - frameW / 2 + 4, cy - frameH / 2 + 4, frameW - 8, frameH - 8, '#1a0e0a');
+
+  if (typeof LITO_IMG !== 'undefined' && LITO_IMG.complete && LITO_IMG.naturalWidth) {
+    c.save();
+    c.beginPath();
+    c.rect(cx - frameW / 2 + 6, cy - frameH / 2 + 6, frameW - 12, frameH - 12);
+    c.clip();
+    const iw = LITO_IMG.naturalWidth;
+    const ih = LITO_IMG.naturalHeight;
+    const scale = Math.min((frameW - 12) / iw, (frameH - 12) / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    c.drawImage(LITO_IMG, cx - dw / 2, cy - dh / 2, dw, dh);
+    c.restore();
+  } else {
+    px(c, cx - 14, cy - 8, 28, 20, '#2a1e16');
+    drawText(c, 'L', cx, cy, { scale: 1, color: '#8a7c5e', align: 'center' });
+  }
+
+  // luz de vela pulsando
+  const pulse = 0.6 + Math.sin(t * 2.2) * 0.4;
+  px(c, cx - 24, cy - 20, 3, 8, '#fffaf0');
+  px(c, cx - 24, cy - 20, 1, 8, '#e6c26a');
+  px(c, cx - 24, cy - 22, 3, 2, '#ffe9a3');
+  px(c, cx - 23, cy - 16 + Math.sin(t * 3) * 2, 1, 4, '#fffaf0');
+  px(c, cx - 23, cy - 16 + Math.sin(t * 3) * 2, 1, 4, '#ffe9a3');
+  px(c, cx - 22, cy - 18 + Math.sin(t * 3) * 2, 1, 4, '#e6c26a');
+
+  // base de madeira
+  px(c, cx - 16, cy + 22, 32, 2, '#6a5315');
+}
+
 function drawCutsceneArt(c, art, cx, cy, t, game) {
   const glow = c.createRadialGradient(cx, cy, 0, cx, cy, 70);
   glow.addColorStop(0, 'rgba(230,187,79,0.16)');
@@ -5304,6 +5402,8 @@ function drawCutsceneArt(c, art, cx, cy, t, game) {
   else if (art === 'dragon') drawCutsceneDragon(c, cx, cy, t);
   else if (art === 'altar') drawCutsceneAltar(c, cx, cy, t);
   else if (art === 'wedding') drawCutsceneWedding(c, cx, cy, t);
+  else if (art === 'shadow') drawCutsceneShadow(c, cx, cy, t);
+  else if (art === 'lito') drawCutsceneLito(c, cx, cy, t);
 }
 
 function drawCutscene(c, game, t) {
@@ -5583,17 +5683,20 @@ function drawGameOver(c, game, t) {
 
 function drawWin(c, game, t) {
   const wedding = !!game && game.ending === 'wedding';
+  const shadow = !!game && game.ending === 'shadow';
+  const lito = !!game && game.ending === 'lito';
   c.fillStyle = 'rgba(4,6,9,0.8)';
   c.fillRect(0, 0, VW, VH);
   panel(c, 52, 52, 296, 206, true);
 
-  // raios dourados
+  // raios dourados (ou roxos para a sombra)
   c.save();
   c.translate(VW / 2, 96);
+  const rayColor = shadow ? '#c8a2e0' : '#e6bb4f';
   for (let i = 0; i < 12; i++) {
     c.rotate(Math.PI / 6);
     c.globalAlpha = 0.08 + Math.sin(t * 2 + i) * 0.04;
-    c.fillStyle = '#e6bb4f';
+    c.fillStyle = rayColor;
     c.beginPath();
     c.moveTo(0, 0);
     c.lineTo(60, -8);
@@ -5604,16 +5707,32 @@ function drawWin(c, game, t) {
   c.globalAlpha = 1;
   c.restore();
 
-  drawText(c, wedding ? 'FINAL: O CASAMENTO' : 'VOCÊ VENCEU!', VW / 2, 64, {
-    scale: wedding ? 2 : 3,
-    color: C.goldLight,
-    align: 'center',
-    outline: '#20170a',
-  });
+  drawText(
+    c,
+    wedding
+      ? 'FINAL: O CASAMENTO'
+      : shadow
+      ? 'FINAL: A SOMBRA'
+      : lito
+      ? 'FINAL: LITO SOUZA'
+      : 'VOCÊ VENCEU!',
+    VW / 2,
+    64,
+    {
+      scale: wedding || shadow || lito ? 2 : 3,
+      color: C.goldLight,
+      align: 'center',
+      outline: '#20170a',
+    }
+  );
   drawText(
     c,
     wedding
       ? 'Cesar e Jayne se casaram.'
+      : shadow
+      ? 'A escuridão dominou a escola.'
+      : lito
+      ? 'Uma homenagem a Lito Souza.'
       : 'O Cálice de Ouro voltou ao altar da escola.',
     VW / 2,
     100,
@@ -5626,6 +5745,10 @@ function drawWin(c, game, t) {
 
   if (wedding) {
     drawCutsceneWedding(c, VW / 2, 132, t);
+  } else if (shadow) {
+    drawCutsceneShadow(c, VW / 2, 132, t);
+  } else if (lito) {
+    drawCutsceneLito(c, VW / 2, 132, t);
   } else {
     drawItemIcon(c, 'chalice', VW / 2, 132, 2.2, t);
   }
@@ -5640,8 +5763,18 @@ function drawWin(c, game, t) {
     color: '#9aa7b8',
     align: 'center',
   });
-  const bestLabel = wedding ? 'Melhor tempo (Casamento): ' : 'Melhor tempo: ';
-  const bestValue = wedding ? game.bestWeddingTime || game.elapsed : game.bestTime || game.elapsed;
+  let bestLabel = 'Melhor tempo: ';
+  let bestValue = game.bestTime || game.elapsed;
+  if (wedding) {
+    bestLabel = 'Melhor tempo (Casamento): ';
+    bestValue = game.bestWeddingTime || game.elapsed;
+  } else if (shadow) {
+    bestLabel = 'Melhor tempo (Sombra): ';
+    bestValue = game.bestShadowTime || game.elapsed;
+  } else if (lito) {
+    bestLabel = 'Melhor tempo (Lito): ';
+    bestValue = game.bestLitoTime || game.elapsed;
+  }
   drawText(c, bestLabel + formatTime(bestValue), VW / 2, 196, {
     scale: 1,
     color: '#c9a24a',

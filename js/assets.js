@@ -17,3 +17,11 @@ RICHARD_IMG.src = 'easter_egg.png';
 RICHARD_IMG.onload = function () {
   if (typeof resize === 'function') resize();
 };
+
+/* Foto de Lito Souza usada no final de homenagem. O arquivo lito.png
+   deve ser colocado na raiz do projeto (ou em assets/ — ajuste o src). */
+const LITO_IMG = new Image();
+LITO_IMG.src = 'lito.png';
+LITO_IMG.onload = function () {
+  if (typeof resize === 'function') resize();
+};

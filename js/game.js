@@ -303,6 +303,36 @@ const CUTSCENES = {
       },
     ],
   },
+  shadow: {
+    // TODO: substituir pela animação planejada da sombra dominando a escola.
+    slides: [
+      {
+        bg: 'night',
+        art: 'shadow',
+        title: 'A SOMBRA DOMINA A ESCOLA',
+        accent: '#4a3a18',
+        lines: [
+          'O cálice foi jogado no lago do Pântano Sombrio.',
+          'A escuridão se espalhou e dominou a escola.',
+        ],
+      },
+    ],
+  },
+  lito: {
+    // TODO: substituir pela animação planejada da homenagem a Lito Souza.
+    slides: [
+      {
+        bg: 'temple',
+        art: 'lito',
+        title: 'HOMENAGEM A LITO SOUZA',
+        accent: '#e8e2cc',
+        lines: [
+          'O cálice foi entregue ao altar do Templo de Lito.',
+          'Lito Souza é lembrado. Seu legado vive.',
+        ],
+      },
+    ],
+  },
 };
 
 /* Defesa e rolamento */
@@ -367,6 +397,42 @@ function loadBestWedding() {
 function saveBestWedding(v) {
   try {
     localStorage.setItem('lobocinza_best_casamento', String(v));
+  } catch (e) {
+    /* sem localStorage */
+  }
+}
+
+/* Recorde do final alternativo (Sombra na Escola) — independente do Cálice. */
+function loadBestShadow() {
+  try {
+    const v = localStorage.getItem('lobocinza_best_shadow');
+    return v ? parseFloat(v) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function saveBestShadow(v) {
+  try {
+    localStorage.setItem('lobocinza_best_shadow', String(v));
+  } catch (e) {
+    /* sem localStorage */
+  }
+}
+
+/* Recorde do final alternativo (Homenagem a Lito Souza) — independente do Cálice. */
+function loadBestLito() {
+  try {
+    const v = localStorage.getItem('lobocinza_best_lito');
+    return v ? parseFloat(v) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function saveBestLito(v) {
+  try {
+    localStorage.setItem('lobocinza_best_lito', String(v));
   } catch (e) {
     /* sem localStorage */
   }
@@ -507,6 +573,8 @@ function createState() {
     toast: { text: '', time: 0, dur: 0 },
     bestTime: loadBest(),
     bestWeddingTime: loadBestWedding(),
+    bestShadowTime: loadBestShadow(),
+    bestLitoTime: loadBestLito(),
     ending: 'chalice',
     playerName: loadPlayerName() || 'Lobo',
     runSaved: false,
@@ -760,6 +828,10 @@ function updateObjective(st) {
   if (st.won) {
     o = st.ending === 'wedding'
       ? 'Cesar e Jayne se casaram. Um final inesperado!'
+      : st.ending === 'shadow'
+      ? 'A escuridão dominou a escola. Um final sombrio e inesperado!'
+      : st.ending === 'lito'
+      ? 'Lito Souza é lembrado. Um final inesquecível!'
       : 'O Cálice voltou ao altar e a escola está salva!';
   } else if (!st.hasLantern) {
     o = 'Encontre a lanterna no bosque, ao norte.';
@@ -3656,6 +3728,16 @@ function winGame(st, ending = 'chalice') {
       st.bestWeddingTime = st.elapsed;
       saveBestWedding(st.elapsed);
     }
+  } else if (ending === 'shadow') {
+    if (!st.bestShadowTime || st.elapsed < st.bestShadowTime) {
+      st.bestShadowTime = st.elapsed;
+      saveBestShadow(st.elapsed);
+    }
+  } else if (ending === 'lito') {
+    if (!st.bestLitoTime || st.elapsed < st.bestLitoTime) {
+      st.bestLitoTime = st.elapsed;
+      saveBestLito(st.elapsed);
+    }
   } else if (!st.bestTime || st.elapsed < st.bestTime) {
     st.bestTime = st.elapsed;
     saveBest(st.elapsed);
@@ -3701,7 +3783,7 @@ function winGame(st, ending = 'chalice') {
   spawnParticles(st, ALTAR.x, ALTAR.y - 20, '#ffe9a3', 40, { speed: 110, life: 1.4 });
   updateObjective(st);
   // A tela de vitória só aparece depois da cena final.
-  startCutscene(st, st.ending === 'wedding' ? 'wedding' : 'ending', 'win');
+  startCutscene(st, st.ending === 'wedding' ? 'wedding' : st.ending === 'shadow' ? 'shadow' : st.ending === 'lito' ? 'lito' : 'ending', 'win');
 }
 
 /* ------------------------------------------------------------------ */

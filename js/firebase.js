@@ -13,7 +13,7 @@
 (function (root) {
   var RUNS_COLLECTION = 'runs';
   var VALID_DIFFICULTIES = ['facil', 'medio', 'dificil'];
-  var VALID_ENDINGS = ['chalice', 'wedding'];
+  var VALID_ENDINGS = ['chalice', 'wedding', 'shadow', 'lito'];
   var MAX_EASTER_EGGS = 14;
   var MAX_NAME_LENGTH = 16;
 
@@ -212,7 +212,8 @@
     },
 
     /* Top N por final e por dificuldade, ordenado por tempo ascendente.
-       Retorna { chalice: { facil, medio, dificil }, wedding: { facil, medio, dificil } }.
+       Retorna { chalice: { facil, medio, dificil }, wedding: { facil, medio, dificil },
+                  shadow: { facil, medio, dificil }, lito: { facil, medio, dificil } }.
        Usa apenas orderBy('time') — sem índice composto — e agrupa no cliente.
        Em erro resolve com a mesma estrutura de listas vazias. */
     getBestTimes: async function getBestTimes(limitPerDifficulty) {
@@ -221,6 +222,8 @@
       var empty = {
         chalice: { facil: [], medio: [], dificil: [] },
         wedding: { facil: [], medio: [], dificil: [] },
+        shadow: { facil: [], medio: [], dificil: [] },
+        lito: { facil: [], medio: [], dificil: [] },
       };
 
       try {
@@ -230,7 +233,7 @@
           return empty;
         }
 
-        // Janela global maior: até N por final e por dificuldade (6 grupos).
+        // Janela global maior: até N por final e por dificuldade (8 grupos).
         var fetchLimit = Math.max(perDifficulty * 20, 400);
         var snapshot = await store
           .collection(RUNS_COLLECTION)
@@ -241,6 +244,8 @@
         var groups = {
           chalice: { facil: [], medio: [], dificil: [] },
           wedding: { facil: [], medio: [], dificil: [] },
+          shadow: { facil: [], medio: [], dificil: [] },
+          lito: { facil: [], medio: [], dificil: [] },
         };
         snapshot.forEach(function (doc) {
           var run = toRun(doc.id, doc.data());

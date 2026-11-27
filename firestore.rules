@@ -13,7 +13,7 @@ service cloud.firestore {
         && data.time >= 0
         && data.time < 10000000
         && data.difficulty in ['facil', 'medio', 'dificil']
-        && (!data.keys().hasAny(['ending']) || data.ending in ['chalice', 'wedding'])
+        && (!data.keys().hasAny(['ending']) || data.ending in ['chalice', 'wedding', 'shadow', 'lito'])
         && data.easterEggs is int
         && data.easterEggs >= 0
         && data.easterEggs <= 14

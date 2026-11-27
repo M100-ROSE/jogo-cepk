@@ -226,6 +226,8 @@
     return {
       chalice: { facil: [], medio: [], dificil: [] },
       wedding: { facil: [], medio: [], dificil: [] },
+      shadow: { facil: [], medio: [], dificil: [] },
+      lito: { facil: [], medio: [], dificil: [] },
     };
   }
 
@@ -329,7 +331,7 @@
   }
 
   function setEnding(ending) {
-    if (ending !== 'wedding' && ending !== 'chalice') ending = 'chalice';
+    if (ending !== 'wedding' && ending !== 'shadow' && ending !== 'lito' && ending !== 'chalice') ending = 'chalice';
     activeEnding = ending;
     for (var i = 0; i < rankingEndingButtons.length; i++) {
       var btn = rankingEndingButtons[i];
@@ -401,7 +403,7 @@
         rankingData = { times: times, topEaster: top };
 
         var total = 0;
-        var endings = ['chalice', 'wedding'];
+        var endings = ['chalice', 'wedding', 'shadow', 'lito'];
         for (var e = 0; e < endings.length; e++) {
           var group = times[endings[e]];
           if (!group) continue;
