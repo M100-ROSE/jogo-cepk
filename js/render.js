@@ -5704,6 +5704,9 @@ function drawWin(c, game, t) {
   c.globalAlpha = 1;
   c.restore();
 
+  const titleY = wedding ? 58 : 64;
+  const subtitleY = wedding ? 86 : 100;
+
   drawText(
     c,
     wedding
@@ -5714,7 +5717,7 @@ function drawWin(c, game, t) {
       ? 'FINAL: LITO SOUZA'
       : 'VOCÊ VENCEU!',
     VW / 2,
-    64,
+    titleY,
     {
       scale: wedding || shadow || lito ? 2 : 3,
       color: C.goldLight,
@@ -5732,7 +5735,7 @@ function drawWin(c, game, t) {
       ? 'Uma homenagem a Lito Souza.'
       : 'O Cálice de Ouro voltou ao altar da escola.',
     VW / 2,
-    100,
+    subtitleY,
     {
       scale: 1,
       color: '#c9d2df',
