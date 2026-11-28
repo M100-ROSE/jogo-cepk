@@ -107,6 +107,11 @@ completo.
   - `/PANIC` → **Cabana Abandonada** (telefone)
   - `/BLOCK` → **Clareira da Escola** (bloco de interrogação)
   - `/RPO` ou `/ICE` → **Castelo de Gelo** (TV com Atari 2600 de verdade + recriação do minigame Adventure)
+- **Códigos de teste dos finais**: digite durante o jogo (ou no modal `CÓD` no celular) para disparar diretamente um dos finais:
+  - `/CALICE` → final do **Cálice de Ouro**
+  - `/CASAMENTO` → final do **Casamento**
+  - `/SOMBRA` → final da **Sombra**
+  - `/LITO` → final de **Homenagem a Lito Souza**
 - **Salas secretas**: as rachaduras são quase invisíveis. Só aparecem quando
   você chega bem perto da parede certa, e ficam ainda mais apagadas em salas
   escuras — use a lanterna e investigue com AÇÃO/Espaço.

@@ -176,6 +176,10 @@ const SECRET_COMMANDS = [
   { code: '/BLOCK', room: 'clareira' },
   { code: '/RPO', room: 'sala_rpo' },
   { code: '/ICE', room: 'sala_rpo' },
+  { code: '/CALICE', ending: 'chalice' },
+  { code: '/CASAMENTO', ending: 'wedding' },
+  { code: '/SOMBRA', ending: 'shadow' },
+  { code: '/LITO', ending: 'lito' },
 ];
 const COMMAND_TIMEOUT_MS = 4000;
 
@@ -1123,6 +1127,11 @@ function executeSecretCommand(st, raw) {
   }
   const entry = matchSecretCommand(raw);
   if (!entry) return false;
+  if (entry.ending) {
+    // Códigos de teste que disparam um dos finais diretamente.
+    winGame(st, entry.ending);
+    return true;
+  }
   if (entry.room) {
     // Códigos secretos tipo /ALIEN, /BATMAN... que vão direto para a sala do easter egg.
     return grantSecretRoom(st, entry.room, entry.code);
@@ -1158,6 +1167,11 @@ function handleSecretCommandKey(e) {
   const exact = matches.find((entry) => entry.code === candidate);
   if (exact) {
     commandBuffer = '';
+    if (exact.ending) {
+      // Códigos de teste que disparam um dos finais diretamente.
+      winGame(gameState, exact.ending);
+      return true;
+    }
     if (exact.room) {
       // Comandos secretos que vão direto para a sala do easter egg.
       grantSecretRoom(gameState, exact.room, exact.code);
