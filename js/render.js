@@ -5237,29 +5237,21 @@ function drawCutsceneWedding(c, cx, cy, t) {
     px(c, ax, arcTop - 1, 2, 2, i % 2 ? '#8fbf7a' : '#d96d7a');
   }
 
-  // noivo (terno escuro)
-  px(c, cx - 14, cy + 2, 9, 14, '#2c3444');
-  px(c, cx - 14, cy + 2, 9, 2, '#3f4a5e');
-  px(c, cx - 12, cy + 7, 5, 2, '#e8e2cc');
-  px(c, cx - 11, cy + 8, 2, 5, '#a83228');
-  px(c, cx - 13, cy - 5, 7, 7, '#f0c9a0');
-  px(c, cx - 13, cy - 6, 7, 2, '#3a2a1a');
-  px(c, cx - 11, cy - 2, 1, 1, '#2a201a');
-  px(c, cx - 14, cy + 16, 4, 6, '#222a38');
-  px(c, cx - 9, cy + 16, 4, 6, '#222a38');
-
-  // noiva (vestido claro + véu translúcido atrás da cabeça)
-  px(c, cx + 5, cy + 4, 9, 12, '#f4eede');
-  px(c, cx + 3, cy + 14, 13, 8, '#fffaf0');
-  px(c, cx + 3, cy + 21, 13, 1, '#e2d8c4');
-  c.globalAlpha = 0.45;
-  px(c, cx + 4, cy - 8, 11, 13, '#ffffff');
-  px(c, cx + 3, cy - 6, 2, 15, '#ffffff');
-  c.globalAlpha = 1;
-  px(c, cx + 7, cy - 5, 7, 7, '#f0c9a0');
-  px(c, cx + 7, cy - 6, 7, 2, '#5a3a22');
-  px(c, cx + 10, cy - 2, 1, 1, '#2a201a');
-  px(c, cx + 12, cy + 2, 2, 2, '#c0392b'); // buquê
+  // Desenha o casal a partir de noivos.png
+  if (typeof NOIVOS_IMG !== 'undefined' && NOIVOS_IMG.complete && NOIVOS_IMG.naturalWidth) {
+    c.save();
+    // desenha a imagem centralizada em (cx, cy) com largura máxima 80px
+    const maxW = 80;
+    const scale = Math.min(maxW / NOIVOS_IMG.naturalWidth, 1);
+    const dw = NOIVOS_IMG.naturalWidth * scale;
+    const dh = NOIVOS_IMG.naturalHeight * scale;
+    c.drawImage(NOIVOS_IMG, cx - dw / 2, cy - dh / 2, dw, dh);
+    c.restore();
+  } else {
+    // fallback simples: dois retângulos coloridos
+    px(c, cx - 14, cy + 2, 9, 14, '#2c3444');
+    px(c, cx + 5, cy + 4, 9, 12, '#f4eede');
+  }
 
   // confete pulsando
   const conf = [

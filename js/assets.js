@@ -25,3 +25,11 @@ LITO_IMG.src = 'lito.png';
 LITO_IMG.onload = function () {
   if (typeof resize === 'function') resize();
 };
+
+/* Imagem do casal usada na cutscene de casamento. O arquivo noivos.png
+   deve ser colocado na raiz do projeto (ou em assets/). */
+const NOIVOS_IMG = new Image();
+NOIVOS_IMG.src = 'noivos.png';
+NOIVOS_IMG.onload = function () {
+  if (typeof resize === 'function') resize();
+};
