@@ -5240,9 +5240,14 @@ function drawCutsceneWedding(c, cx, cy, t) {
   // Desenha o casal a partir de noivos.png
   if (typeof NOIVOS_IMG !== 'undefined' && NOIVOS_IMG.complete && NOIVOS_IMG.naturalWidth) {
     c.save();
-    // desenha a imagem centralizada em (cx, cy) com largura máxima 80px
-    const maxW = 80;
-    const scale = Math.min(maxW / NOIVOS_IMG.naturalWidth, 1);
+    // limita largura e altura para não invadir o texto da cutscene
+    const maxW = 84;
+    const maxH = 62;
+    const scale = Math.min(
+      maxW / NOIVOS_IMG.naturalWidth,
+      maxH / NOIVOS_IMG.naturalHeight,
+      1
+    );
     const dw = NOIVOS_IMG.naturalWidth * scale;
     const dh = NOIVOS_IMG.naturalHeight * scale;
     c.drawImage(NOIVOS_IMG, cx - dw / 2, cy - dh / 2, dw, dh);
