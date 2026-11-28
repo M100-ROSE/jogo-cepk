@@ -1087,6 +1087,34 @@ function maybeTriggerMaidenEnding(st) {
   return true;
 }
 
+/* Entrega automática: entrar no Pantano Sombrio com o cálice dispara o
+   final da sombra dominando a escola. */
+function maybeTriggerShadowEnding(st) {
+  if (st.room.id !== 'pantano') return false;
+  if (!st.held || st.held.type !== 'chalice') return false;
+  if (st.won) return false;
+  st.held.taken = true;
+  st.held.holder = null;
+  st.held = null;
+  st.transition = null;
+  winGame(st, 'shadow');
+  return true;
+}
+
+/* Entrega automática: entrar no Templo de Lito com o cálice dispara o
+   final de homenagem a Lito Souza. */
+function maybeTriggerLitoEnding(st) {
+  if (st.room.id !== 'templo_lito') return false;
+  if (!st.held || st.held.type !== 'chalice') return false;
+  if (st.won) return false;
+  st.held.taken = true;
+  st.held.holder = null;
+  st.held = null;
+  st.transition = null;
+  winGame(st, 'lito');
+  return true;
+}
+
 function executeSecretCommand(st, raw) {
   const text = String(raw || '').trim().replace(/^\//, '');
   // Alternativa mobile ao código Konami (setas não existem no teclado virtual).
@@ -2685,6 +2713,16 @@ function applyTransition(st) {
   markEasterRoom(st, target.id);
   // Entrega automática do final do casamento ao entrar no Bosque Fechado.
   if (maybeTriggerMaidenEnding(st)) return;
+
+  // Entrega automática do final da sombra ao entrar no Pantano com o cálice.
+  if (st.held && st.held.type === 'chalice' && st.room.id === 'pantano') {
+    if (maybeTriggerShadowEnding(st)) return;
+  }
+
+  // Entrega automática do final da homenagem a Lito ao entrar no Templo de Lito com o cálice.
+  if (st.held && st.held.type === 'chalice' && st.room.id === 'templo_lito') {
+    if (maybeTriggerLitoEnding(st)) return;
+  }
 
   // projéteis pertencem à sala de origem
   st.projectiles.length = 0;
