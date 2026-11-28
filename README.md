@@ -89,29 +89,15 @@ completo.
 
 ## Segredos
 
-- Digite **`0717`** em qualquer tela (título ou durante o jogo) para ciclar a
-  trilha sonora:
+- Existe um código secreto (ofuscado no código) que cicla a trilha sonora em qualquer tela:
   1. **Trilha original** (sintetizada)
   2. **Playlist local** — só entra no ciclo se `PLAYLIST` tiver faixas
   3. **YouTube — estrelo**
   4. volta para a trilha original
 - A playlist local é opcional. Sem faixas configuradas, o código pula esse modo
   e avisa que ela está vazia.
-- **Teleporte para easter eggs**: digite os comandos abaixo durante o jogo (ou
-  no modal `CÓD` no celular) para ir direto à sala do respectivo segredo:
-  - `/ALIEN` → **Cripta** (ovo alienígena)
-  - `/BATMAN` → **Ruínas Esquecidas** (sinal no céu)
-  - `/IRONMAN` → **Sala do Tesouro Real** (reator arc)
-  - `/SPIDERMAN` → **Caverna Úmida** (âncora de teia)
-  - `/MYERS` → **Cemitério Antigo** (figura silenciosa)
-  - `/PANIC` → **Cabana Abandonada** (telefone)
-  - `/BLOCK` → **Clareira da Escola** (bloco de interrogação)
-  - `/RPO` ou `/ICE` → **Castelo de Gelo** (TV com Atari 2600 de verdade + recriação do minigame Adventure)
-- **Códigos de teste dos finais**: digite durante o jogo (ou no modal `CÓD` no celular) para disparar diretamente um dos finais:
-  - `/CALICE` → final do **Cálice de Ouro**
-  - `/CASAMENTO` → final do **Casamento**
-  - `/SOMBRA` → final da **Sombra**
-  - `/LITO` → final de **Homenagem a Lito Souza**
+- **Teleporte para easter eggs**: existem comandos secretos (ofuscados no código) que levam direto às salas dos segredos. Digite durante o jogo ou no modal `CÓD` no celular.
+- **Códigos de teste dos finais**: os finais alternativos também possuem comandos internos, mantidos ofuscados no código-fonte.
 - **Salas secretas**: as rachaduras são quase invisíveis. Só aparecem quando
   você chega bem perto da parede certa, e ficam ainda mais apagadas em salas
   escuras — use a lanterna e investigue com AÇÃO/Espaço.
@@ -347,8 +333,7 @@ próprios. Não há sprites, telas, músicas, logos ou qualquer asset oficial de
 
 </details>
 
-Use **`/ICE`** (o clássico `/RPO` continua valendo) no console secreto para se
-teleportar direto para o Castelo de Gelo.
+Existe um comando secreto (ofuscado no código) para se teleportar direto para o Castelo de Gelo.
 
 ### Playlist local (recomendada offline)
 
@@ -453,8 +438,8 @@ css/style.css         Layout, escala do canvas, toque e mini-player do YouTube
 js/util.js            Constantes, geometria e paletas
 js/font.js            Fonte bitmap 5x7 com acentos
 js/audio.js           Efeitos, música sintetizada e gerência dos modos de trilha
-js/playlist.js        Lista local de faixas da trilha alternativa (0717)
-js/youtube.js         Mini-player e IFrame API do YouTube (modo 0717)
+js/playlist.js        Lista local de faixas da trilha alternativa secreta
+js/youtube.js         Mini-player e IFrame API do YouTube (trilha alternativa)
 js/assets.js          Atlas do jogador embutido em base64
 js/world.js           Grade 5x7, salas, itens, inimigos e decoração
 js/render.js          Renderização das salas, personagens e HUD
