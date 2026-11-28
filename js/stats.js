@@ -12,22 +12,7 @@
    ========================================================================= */
 
 (function (global) {
-  var EASTER_EGGS = [
-    { id: 'alien', label: 'Ovo alienígena', flag: 'alienUsed', room: 'cripta' },
-    { id: 'batman', label: 'Sinal no céu', flag: 'batUsed', room: 'ruinas' },
-    { id: 'ironman', label: 'Reator arc', flag: 'arcUsed', room: 'sala_tesouro' },
-    { id: 'myers', label: 'Figura silenciosa', flag: 'myersDone', room: 'cemiterio' },
-    { id: 'konami', label: 'Código Konami', flag: 'konamiUsed', room: null },
-    { id: 'mario', label: 'Bloco de interrogação', flag: 'marioUsed', room: 'clareira' },
-    { id: 'rpo', label: 'Ovo do Adventure', flag: 'rpoKey', room: 'sala_rpo' },
-    { id: 'marx', label: 'Biblioteca de Marx', flag: 'marxUsed', room: 'sala_marx' },
-    { id: 'trotsky', label: 'Arquivo de Trótski', flag: 'trotskyUsed', room: 'arquivo_trotski' },
-    { id: 'deltarune', label: 'Fonte Sombria', flag: 'deltaruneUsed', room: 'fonte_sombria' },
-    { id: 'minecraft', label: 'Mina Esquecida', flag: 'mineUsed', room: 'mina_esquecida' },
-    { id: 'roblox', label: 'Obby Perdido', flag: 'robloxUsed', room: 'obby_roblox' },
-    { id: 'undertale', label: 'Estrela da Determinação', flag: 'undertaleUsed', room: 'labirinto_profundo' },
-    { id: 'ultrakill', label: 'Terminal de Combate', flag: 'ultrakillUsed', room: 'castelo' },
-  ];
+  var EASTER_EGGS = decryptSecret('F0tgWUlhC2w7WERXXhAYblwjUkgvE3R4e1tdEFNYJVUs3UomXy94GA9UXFNTbgpgUUEqVCAPR0hWEh4WPl8tXQ95Ey0oXV1GURBJYEtgWUlhC2w4VVlfUVwWYBIuUU8mXWxgFn5bXlNYbF4tEE6qRGx2FkteUVUWdhIgUVkWQis+FgEQQl1bIRJ4El82WCA7Rw9PHEkWJVRgCg8qQyE0WUxcEh4WIFEgVUFhC2wIUUxGX0AULUIhEgFhVyI7Uw8IElNGL2UxVUlhHWwoW0JfEggWP1EuUXI3VD01QV9dEk8YNxIrVA95EyMjUV9BEh4WIFEgVUFhC2wcXUpHQlMUP1kuVUMgWCEpVQ8eElRYLVdgCg8uSCsoR2ldXlcWYBIwX0IuE3R4V0hfWUZRPlktElBvSmwzUA8IEllbIlEvWQ9vEyI7VkheEggWD8MmWUosEQU1WkxfWRAYblYuUUphC2wxW0NTXVthP1UmEgFhQyE1WQ8IXkdYIE1uSw8qVWxgFkBTQltbbhxgXEwhVCJ4Dg9wXF1XIxAmVQ0qXzo/Rl9dV1PTr19gHA8lXS89FhcQXVNGJV8XQ0gnE2J4RkJdXRAOblMuUV8mWDw7FlAeSxBdKBJ4El8zXmx2FkFTUldYbgpgf1ssESo1FGxWRldaOEUwVQ9vEyg2VUoQChBGPF8JVVRhHWwoW0JfEggWP1EuUXIxQSF4SQFJEltQbgpgXUwxSWx2FkFTUldYbgpgckQhXSc1QEhRURJQKRAPUV87E2J4UkFTVxAObl0jQlUWQis+FgEQQl1bIRJ4El4iXS8FWUxASBBJYEtgWUlhC2wuRkJGQ1lNbhxgXEwhVCJ4Dg9zQkNBJUYtEEkmERoox1lBW1sWYBIkXEwkE3R4QF9dREFfNWUxVUlhHWwoW0JfEggWLUIzRUQ1XhEuRkJGQ1ldbk1uSw8qVWxgFklXXEZVPkUsVQ9vEyI7VkheEggWCl8sREhjYiE3Vl9bURAYblYuUUphC2w+UUFGUUBBIlUXQ0gnE2J4RkJdXRAOblYtXlkmbj01WU9AWVMWMRw5EkQnE3R4WURcVVFGLVY2EgFhXS84UUEQChB5JV4jEGgwQDs/V0RWURAYblYuUUphC2w3XUNXZUFRKBJuEl8sXiN4Dg9fWVxVE1UxQVgmUic+VQ9PHEkWJVRgCg8xXiw2W1UQHBBYLVInXA95EwE4VlQSYFdGKFkmXw9vEyg2VUoQChBGI1IuX1UWQis+FgEQQl1bIRJ4EkIhUzcFRkJQXF1Mbk1uSw8qVWxgFlhcVFdGOFEuVQ9vEyI7VkheEggWCUM2QkgvUG4+VQ12VUZRPl0rXkyk0iF4GA9UXFNTbgpgRUMnVDwuVUFXZUFRKBJuEl8sXiN4Dg9eUVBdPlksREIcQTw1UlhcVF0WMRw5EkQnE3R4QUFGQlNfJVwuEgFhXS84UUEQChBgKUIvWUMiXW4+UQ1xX19WLUQnEgFhVyI7Uw8IEkdYOEIjW0QvXRspUUkQHBBGI18vEhdhUi8pQEheXxBJEQ==');
 
   /* Lê o objeto de flags com tolerância a estado ausente/incompleto. */
   function easterFlags(state) {

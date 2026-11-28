@@ -153,34 +153,7 @@ function isWeapon(type) {
 
 /* Comandos digitados no teclado (`/nome`) ou no modal de código (mobile).
    Cada um invoca a arma secreta da homenagem correspondente. */
-const SECRET_COMMANDS = [
-  { code: '/AVIAO', weapon: 'lito_plane' },
-  { code: '/MANIFESTO', weapon: 'marx_book' },
-  { code: '/VOLANTE', weapon: 'senna_wheel' },
-  { code: '/PICADOR', weapon: 'trotsky_pick' },
-  { code: '/CORACAO', weapon: 'deltarune_heart' },
-  { code: '/DIAMANTE', weapon: 'mc_sword' },
-  { code: '/VERITY', weapon: 'verity_ball' },
-  { code: '/CHECKPOINT', weapon: 'roblox_cola' },
-  { code: '/BLOXYCOLA', weapon: 'roblox_cola' },
-  { code: '/HAMBURGUER', weapon: 'rbiana_burger' },
-  { code: '/ESTRELA', weapon: 'undertale_star' },
-  { code: '/MOEDA', weapon: 'ultrakill_coin' },
-  { code: '/REGIMENTO', weapon: 'richard_paper' },
-  { code: '/ALIEN', room: 'cripta' },
-  { code: '/BATMAN', room: 'ruinas' },
-  { code: '/IRONMAN', room: 'sala_tesouro' },
-  { code: '/SPIDERMAN', room: 'caverna' },
-  { code: '/MYERS', room: 'cemiterio' },
-  { code: '/PANIC', room: 'cabana' },
-  { code: '/BLOCK', room: 'clareira' },
-  { code: '/RPO', room: 'sala_rpo' },
-  { code: '/ICE', room: 'sala_rpo' },
-  { code: '/CALICE', ending: 'chalice' },
-  { code: '/CASAMENTO', ending: 'wedding' },
-  { code: '/SOMBRA', ending: 'shadow' },
-  { code: '/LITO', ending: 'lito' },
-];
+const SECRET_COMMANDS = decryptSecret('F0tgU0InVGxgFgJzZnt1AxJuElomUD41Wg8IEl5dOF8dQEEiXyt4SQFJElFbKFVgCg9sfA8UfWt3Y2Z7bhxgR0giQSE0FhcQXVNGNG8gX0IoEzN2Tw9RX1ZRbgpgH3sMfQ8UYGgQHBBDKVEyX0NhC2wpUUNcUW1DJFUnXA8+HTV4V0JWVRAObh8SeW4CdQEIFgEQR1dVPF8sEhdhRTw1QF5ZSW1EJVMpElBvSmw5W0lXEggWY3MNYmwAcAF4GA9FVVNEI15gCg8nVCIuVV9HXldrJFUjQllhTGIhFk5dVFcWdhJtdGQCfA8UYGgQHBBDKVEyX0NhC2w3V3JBR11GKBI/HFZhUiE+UQ8IEh1iCWILZHRhHWwtUUxCX1wWdhI0VV8qRTcFVkxeXBBJYEtgU0InVGxgFgJxeHd3B2ANeWMXE2J4Q0hTQF1abgpgQkIhXSEia05dXFMWMRw5Ek4sVSt4Dg8dcn57FGkBf2ECE2J4Q0hTQF1abgpgQkIhXSEia05dXFMWMRw5Ek4sVSt4Dg8deHN5DmUQd3gGY2x2FlpXUUJbIhJ4El8hWC80VXJQRUBTKUJgTQE4Ey01UEgQChAbCWMWYmgPcGx2FlpXUUJbIhJ4ElgtVSsoQExeVW1HOFEwElBvSmw5W0lXEggWY30NdWkCE2J4Q0hTQF1abgpgRUE3Qy8xXUFeb1FbJV5gTQE4Ey01UEgQChAbHnUFeWAGfxoVFgEQR1dVPF8sEhdhQyc5XExAVG1ELUAnQg8+HTV4V0JWVRAObh8DfGQGf2x2Fl9dX18WdhIhQkQzRS94SQFJElFbKFVgCg9scw8OeWx8Eh4WPl8tXQ95EzwvXUNTQxBJYEtgU0InVGxgFgJ7Yn16AXEMEgFhQyE1WQ8IEkFVIFEdREgwXjsoWw9PHEkWL18mVQ95E2EJZGR2dWB5DX5gHA8xXiE3FhcQU1NCKUIsUQ8+HTV4V0JWVRAObh8PaWgRYmx2Fl9dX18WdhIhVUAqRSsoXUIQTR5PblMtVEhhC2x1ZGx8eXEWYBIwX0IuE3R4V0xQUVxVbk1uSw8gXio/FhcQH3B4A3MJEgFhQyE1WQ8IElFYLUInWV8iEzN2Tw9RX1ZRbgpgH38Tfmx2Fl9dX18WdhIxUUEibjwqWw9PHEkWL18mVQ95E2ETd2gQHBBGI18vEhdhQi82VXJAQF0WMRw5Ek4sVSt4Dg8dc3N4BXMHEgFhVCA+XUNVEggWL1gjXEQgVGwnGFYQU11QKRJ4EgIAcB0beWh8ZH0WYBInXkkqXyl4Dg9FVVZQJV4lElBvSmw5W0lXEggWY2MNfW8RcGx2FkhcVFtaKxJ4El4rUCo1Qw9PHEkWL18mVQ95E2EWfXl9Eh4WKV4mWUMkE3R4WERGXxBJEQ==');
 const COMMAND_TIMEOUT_MS = 4000;
 
 /* Cenas narradas. Cada slide tem um fundo, uma arte e um pequeno texto.
@@ -880,9 +853,7 @@ const JOY_DEADZONE = 0.16;
 /* Código secreto: 0717 ativa/desativa a playlist alternativa. O buffer
    expira após 2s. O buffer é alimentado antes do seletor de dificuldade
    porque 0717 contém os dígitos 7 e 1. */
-const SECRET_CODES = [
-  { code: '0717', kind: 'music' },
-];
+const SECRET_CODES = decryptSecret('F0tgU0InVGxgFh0FAQUWYBIpWUMnE3R4WVhBWVEWMW0=');
 const SECRET_TIMEOUT_MS = 2000;
 let secretBuffer = '';
 let secretLastAt = 0;

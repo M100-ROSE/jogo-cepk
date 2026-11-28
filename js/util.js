@@ -22,6 +22,25 @@ const DOOR_CX = 200;
 const DOOR_CY = 159;
 const DOOR_GAP = 46;
 
+/* -------------------------------------------------------------------------
+   Dados internos ofuscados (easter eggs, comandos secretos, passagens).
+   XOR + base64: não é segurança forte, só evita leitura casual no F12.
+   ------------------------------------------------------------------------- */
+const SECRET_KEY = 'L0B0-C1NZ4-2024';
+function decryptSecret(b64) {
+  try {
+    const bin = atob(b64);
+    let out = '';
+    for (let i = 0; i < bin.length; i++) {
+      out += String.fromCharCode(bin.charCodeAt(i) ^ SECRET_KEY.charCodeAt(i % SECRET_KEY.length));
+    }
+    return JSON.parse(out);
+  } catch (e) {
+    return null;
+  }
+}
+
+
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const sign = (v) => (v < 0 ? -1 : v > 0 ? 1 : 0);

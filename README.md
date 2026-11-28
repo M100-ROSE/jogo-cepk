@@ -466,7 +466,6 @@ js/game.js            Loop, entrada, colisões, inimigos e estados do jogo
 assets/               Sprite original do lobo e arquivos-fonte
 assets/music/         Faixas locais da playlist (criar quando for usar)
 assets/game/          ROM do Adventure versionada (adventure.a26) para o demo no Render; ver assets/game/README.md
-shots/                Capturas de tela de teste
 ```
 
 Não há build, dependências ou servidor: é só abrir o `index.html`.

@@ -83,64 +83,18 @@ const ALTAR = { room: 'altar_final', x: 200, y: 150 };
 /* Homenagens interativas fixas dentro das salas secretas. As posições são
    as bases (pés) dos objetos e coincidem com a decoração construída em
    buildDecor. */
-const EASTER_EGGS = {
-  lito: { kind: 'lito', room: 'templo_lito', x: 200, y: 170, interact: 64, cooldown: 3 },
-  marx: { kind: 'marx', room: 'sala_marx', x: 200, y: 140, interact: 56 },
-  senna: {
-    kind: 'senna',
-    room: 'podio_senna',
-    x: 200,
-    y: 170,
-    interact: 60,
-    cooldown: 12,
-    boostT: 6,
-    boostMul: 1.35,
-  },
-  // Homenagens em pixel art original (sem material protegido)
-  trotsky: { kind: 'trotsky', room: 'arquivo_trotski', x: 200, y: 130, interact: 56 },
-  deltarune: { kind: 'deltarune', room: 'fonte_sombria', x: 200, y: 160, interact: 64 },
-  minecraft: { kind: 'minecraft', room: 'mina_esquecida', x: 200, y: 130, interact: 52 },
-  verity: { kind: 'verity', room: 'mina_esquecida', x: 110, y: 190, interact: 40, cooldown: 4 },
-  roblox: { kind: 'roblox', room: 'obby_roblox', x: 70, y: 140, interact: 44 },
-  rbiana: { kind: 'rbiana', room: 'estudio_rbiana', x: 200, y: 154, interact: 64, cooldown: 5 },
-  undertale: { kind: 'undertale', room: 'labirinto_profundo', x: 330, y: 230, interact: 40 },
-  ultrakill: { kind: 'ultrakill', room: 'castelo', x: 340, y: 230, interact: 44 },
-  // Easter eggs geek com ação (os passivos ficam fora de EASTER_EGGS).
-  batman: { kind: 'batman', room: 'ruinas', x: 72, y: 120, interact: 48 },
-  panic: { kind: 'panic', room: 'cabana', x: 330, y: 222, interact: 40 },
-  rpo: { kind: 'rpo', room: 'sala_rpo', x: 200, y: 150, interact: 52 },
-};
+const EASTER_EGGS = decryptSecret('NxIuWVksE3QhFkZbXlYWdhIuWVksE2J4RkJdXRAObkQnXV0vXhE2XVldEh4WNBJ4Ah1zHWwjFhcDBwIYblksREgxUC0uFhcEBB4WL18tXEksRiB4Dh5PHBBZLUI6Ehc4EyUzWkkQChBZLUI6EgFhQyE1WQ8IEkFVIFEdXUwxSWx2FlUQCgAEfBxgSQ95AHpqGA9bXkZRPlEhRA95BHgnGA9BVVxaLRJ4Sw8oWCA+FhcQQ1daIlFgHA8xXiE3FhcQQF1QJV8dQ0gtXy94GA9KEggGfABuElRhC39tBAEQWVxAKUIjU1lhC3hqGA9RX11YKF81Xg95AHx2Fk9dX0FAGBJ4BgFhUyE1R1l/RV4WdgFsAxg+HWwuRkJGQ1lNbgo5EkYqXyp4Dg9GQl1AP1s7EgFhQyE1WQ8IElNGPUUrRkIcRTw1QF5ZWRAYbkhgCh9zAWJ4TQ8IAQEEYBIrXlkmQy85QA8IBQRJYBImVUE3UDwvWkgQCkkWJ1ksVA95Eyo/WFlTQkdaKRJuEl8sXiN4Dg9UX1xAKW8xX0AhQyc7FgEQSBAOfgByHA86E3RrAh0eEltaOFUwUU43E3RsAFAeEl9dIlUhQkwlRWxgTw9ZWVxQbgpgXUQtVC0oVUtGEh4WPl8tXQ95EyMzWkxtVUFFOVUhWUkiE2J4TA8IAgIEYBI7EhdyAn52FkRcRFdGLVM2Ehd2AzN2FltXQltANRJ4Sw8oWCA+FhcQRldGJUQ7EgFhQyE1WQ8IEl9dIlEdVV4yRCs5XUlTEh4WNBJ4ARxzHWwjFhcDCQIYblksREgxUC0uFhcGAB4WL18tXEksRiB4DhlPHBBGI1IuX1VhCzV4X0RcVBAObkItUkEsSWx2Fl9dX18WdhItUk86bjw1VkFdSBAYbkhgChpzHWwjFhcDBAIYblksREgxUC0uFhcGBE8YbkIgWUwtUGxgTw9ZWVxQbgpgQk8qUCA7FgEQQl1bIRJ4EkgwRTs+XUJtQlBdLV4jEgFhSWxgBh0CHBBNbgpzBRlvEyc0QEhAUVFAbgp0BAFhUiE1WEldR1wWdgU/HA82Xyo/RllTXFcWdktgW0QtVWxgFlhcVFdGOFEuVQ9vEzw1W0AQChBYLVIrQkQtRSEFRF9dVkdaKF9gHA87E3RpBx0eEksWdgJxAAFhWCAuUV9TU0YWdgRyTQFhRCIuRkxZWV5Ybgo5EkYqXyp4Dg9HXEZGLVsrXEFhHWwoW0JfEggWL1ExREgvXmx2FlUQCgEAfBxgSQ95A31qGA9bXkZRPlEhRA95BXonGA9QUUZZLV5gClZhWic0UA8IElBVOF0jXg9vEzw1W0AQChBGOVksUV5hHWwiFhcFAh4WNRJ4AR9zHWwzWllXQlNXOBJ4BBU+HWwqVUNbUxAONxIpWUMnE3R4RExcWVEWYBIwX0IuE3R4V0xQUVxVbhxgSA95An1qGA9LEggGfgJuEkQtRSsoVU5GEggAfE1uEl8zXmxgTw9ZWVxQbgpgQl0sE2J4RkJdXRAObkMjXEwcQz41FgEQSBAOfgByHA86E3RrAR0eEltaOFUwUU43E3RvBlBP');
 
 /* Easter eggs geek de cultura pop, em pixel art original (sem logos ou
    material protegido). Cada entrada define a sala, o tipo de decor e a área
    reservada para o espalhamento procedural não nascer em cima. O de Konami
    é global e não tem decor. */
-const GEEK_EGGS = {
-  alien: { room: 'cripta', type: 'egg_alien', x: 330, y: 232, r: 12, solid: { w: 16, h: 14 } },
-  batman: { room: 'ruinas', type: 'batsignal', x: 72, y: 120, r: 14, solid: { w: 18, h: 14 } },
-  ironman: { room: 'sala_tesouro', type: 'arc_reactor', x: 64, y: 120, r: 10, solid: { w: 14, h: 16 } },
-  spiderman: { room: 'caverna', type: 'web_anchor', x: 330, y: 90, r: 10, solid: null },
-  myers: { room: 'cemiterio', type: 'myers_figure', x: 330, y: 96, r: 12, solid: null },
-  panic: { room: 'cabana', type: 'phone_scare', x: 330, y: 222, r: 10, solid: { w: 14, h: 12 } },
-  mario: { room: 'clareira', type: 'question_block', x: 300, y: 210, r: 12, solid: { w: 16, h: 12 } },
-};
+const GEEK_EGGS = decryptSecret('NxIjXEQmX2xgTw9AX11ZbgpgU18qQTo7FgEQREtEKRJ4EkgkVhE7WERXXhAYbkhgCh5wAWJ4TQ8IAgEGYBIwEhdyA2J4R0JeWVYWdktgRw95AHh2FkUQCgMAMU1uEk8iRSM7Wg8ISxBGI18vEhdhQzszWkxBEh4WOEkyVQ95Eyw7QF5bV1xVIBJuElVhC3loGA9LEggFfgBuEl9hC39uGA9BX15dKBJ4Sw80E3RrDAEQWBAOfQQ/TQFhWDw1WkBTXhAONxIwX0IuE3R4R0xeUW1AKUMtRV8sE2J4QFRCVRAOblEwU3IxVC85QEJAEh4WNBJ4BhlvEzd4DhwAAB4WPhJ4AR1vEz01WERWEghPbkdgChx3HWwyFhcDBk9JYBIxQEQnVDw3VUMQCkkWPl8tXQ95Ey07QkhAXlMWYBI2SV0mE3R4Q0hQb1NaL1gtQg9vEzZ4Dh4BAB4WNRJ4CR1vEzx4DhwCHBBHI1wrVA95Xzs2WFAeEl9NKUIxEhc4Ezw1W0AQChBXKV0rREgxWCF4GA9GSUJRbgpgXVQmQz0FUkRVRUBRbhxgSA95An1qGA9LEggNehxgQg95AHx2Fl5dXFtQbgosRUEvTGJ4RExcWVEWdktgQkIsXGxgFk5TUlNaLRJuElk6QSt4Dg9CWF1aKW8xU0wxVGx2FlUQCgEHfBxgSQ95A3xoGA9AEggFfBxgQ0IvWCp4DlYQRxAOfQRuEkVhC39oSVAeEl9VPlktEhc4Ezw1W0AQChBXIFEwVUQxUGx2FllLQFcWdhIzRUgwRSc1WnJQXF1XJxJuElVhC31qBAEQSRAOfgFyHA8xE3RrBgEQQ11YJVRgClZhRmxgBRseEloWdgFwTVA+');
 
 /* Passagens escondidas até serem descobertas: cada sala do grid ganha uma
    parede secreta que só vira saída depois que o jogador a investiga (ação).
    A sala de destino já aponta de volta para a sala-mãe pela porta normal. */
-const SECRET_PASSAGES = {
-  fonte: { side: 'east', target: 'templo_lito' },
-  salao_final: { side: 'south', target: 'sala_marx' },
-  sagrario: { side: 'south', target: 'podio_senna' },
-  // Novas homenagens. As laterais foram conferidas: nenhuma tem vizinho no
-  // GRID, então a passagem não sobrescreve uma porta normal.
-  cemiterio: { side: 'west', target: 'arquivo_trotski' },
-  abismo: { side: 'east', target: 'fonte_sombria' },
-  serra: { side: 'east', target: 'mina_esquecida' },
-  floresta: { side: 'north', target: 'obby_roblox' },
-  cabana: { side: 'north', target: 'estudio_rbiana' },
-  ruinas: { side: 'north', target: 'sala_rpo' },
-};
+const SECRET_PASSAGES = decryptSecret('NxIkX0M3VGxgTw9BWVZRbgpgVUwwRWx2FllTQlVROBJ4ElkmXD42W3JeWUZbbk1uEl4iXS81a0tbXlNYbgo5El4qVSt4Dg9BX0dAJBJuElkiQyk/QA8IEkFVIFEdXUwxSWwnGA9BUVVGLUIrXw95SmwpXUlXEggWP183REVhHWwuVV9VVUYWdhIyX0kqXhEpUUNcURBJYBIhVUAqRSsoXUIQCkkWP1kmVQ95Ezk/R1kQHBBALUIlVVlhC2w7RlxHWURbE0QwX1kwWid4SQEQUVBdP10tEhc4Ez0zUEgQChBRLUM2EgFhRS8oU0hGEggWKl8sREgcQiE3Vl9bURBJYBIxVV8xUGxgTw9BWVZRbgpgVUwwRWx2FllTQlVROBJ4EkAqXy8FUV5DRVdXJVQjElBvEyg2W19XQ0ZVbgo5El4qVSt4Dg9cX0BAJBJuElkiQyk/QA8IEl1WLkkdQkIhXSEiFlAeElFVLlEsUQ95SmwpXUlXEggWIl8wREVhHWwuVV9VVUYWdhInQ1k2VSc1a19QWVNaLRI/HA8xRCc0VV4QCkkWP1kmVQ95EyA1RllaEh4WOFEwV0g3E3R4R0xeUW1GPF9gTVA=');
 
 /* Minigame "Adventure": homenagem original ao clássico do Atari 2600.
    Os dados são lidos tanto por game.js (lógica/estado) quanto por render.js
