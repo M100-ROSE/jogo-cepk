@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================================
-   Player do YouTube — modo "YouTube" da trilha secreta 0717
+   Player do YouTube — modo "YouTube" da trilha secreta
 
    Para trocar a playlist, altere o ID abaixo (o trecho depois de `list=`)
    e o nome exibido no mini-player.

@@ -850,9 +850,8 @@ const input = {
 /* Zona morta do joystick analógico: abaixo disso o toque não move o lobo. */
 const JOY_DEADZONE = 0.16;
 
-/* Código secreto: 0717 ativa/desativa a playlist alternativa. O buffer
-   expira após 2s. O buffer é alimentado antes do seletor de dificuldade
-   porque 0717 contém os dígitos 7 e 1. */
+/* Código secreto ativa/desativa a playlist alternativa. O buffer expira
+   após 2s e é alimentado antes do seletor de dificuldade. */
 const SECRET_CODES = decryptSecret('F0tgU0InVGxgFh0FAQUWYBIpWUMnE3R4WVhBWVEWMW0=');
 const SECRET_TIMEOUT_MS = 2000;
 let secretBuffer = '';
@@ -928,8 +927,8 @@ function matchSecretCommand(raw) {
   return SECRET_COMMANDS.find((entry) => entry.code === code) || null;
 }
 
-/* Invoca o acesso à sala secreta (ex.: /ALIEN, /BATMAN, ...). Mostra um toast
-   com o nome da sala e diz que o jogador está indo para lá. */
+/* Invoca o acesso à sala secreta. Mostra um toast com o nome da sala e diz
+   que o jogador está indo para lá. */
 function grantSecretRoom(st, room, code) {
   if (!st || st.mode !== 'play' || st.transition) return false;
   // Se o minigame Adventure estiver aberto, fecha-o antes de teleportar
@@ -949,7 +948,7 @@ function grantSecretRoom(st, room, code) {
   const p = st.player;
   p.x = DOOR_CX;
   p.y = DOOR_CY;
-  // Garante spawn livre de sólidos (ex.: /RPO nasceria sobre a base da TV).
+  // Garante spawn livre de sólidos (ex.: televisão e móveis da sala).
   for (const s of targetRoom.solids || []) {
     const box = playerBox(p);
     if (box.x < s.x + s.w && box.x + box.w > s.x && box.y < s.y + s.h && box.y + box.h > s.y) {
@@ -1104,7 +1103,7 @@ function executeSecretCommand(st, raw) {
     return true;
   }
   if (entry.room) {
-    // Códigos secretos tipo /ALIEN, /BATMAN... que vão direto para a sala do easter egg.
+    // Códigos secretos que vão direto para a sala do easter egg.
     return grantSecretRoom(st, entry.room, entry.code);
   }
   return grantSecretWeapon(st, entry.weapon);
@@ -1375,7 +1374,7 @@ function handleKeyDown(e) {
     }
   }
 
-  // Alimenta o buffer do código secreto 0717 (qualquer modo). Se o dígito
+  // Alimenta o buffer do código secreto (qualquer modo). Se o dígito
   // foi consumido pelo código, não faz mais nada. Caso contrário, no título
   // ele pode ser a escolha imediata de dificuldade.
   const isTitle = !!gameState && gameState.mode === 'title';

@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================================
-   Playlist opcional — trilha alternativa ativada pelo código secreto 0717
+   Playlist opcional — trilha alternativa ativada pelo código secreto
 
    Como adicionar faixas:
    1. Crie a pasta `assets/music/` na raiz do projeto.

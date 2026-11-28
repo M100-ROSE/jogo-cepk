@@ -5615,7 +5615,7 @@ function drawTitle(c, game, t) {
     });
   }
 
-  // o código secreto 0717 também funciona no título
+  // o código secreto da trilha também funciona no título
   drawToast(c, game);
 }
 
